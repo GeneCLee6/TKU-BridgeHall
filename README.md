@@ -1,121 +1,119 @@
 <p align="center">
-  <img src="public/logo.svg" alt="TKU BridgeHall 淡江橋館" width="392" />
+  <img src="public/logo.svg" alt="TKU BridgeHall" width="392" />
 </p>
 
-# TKU BridgeHall · 淡江橋館
+# TKU BridgeHall
 
-**淡江橋藝社的制度與牌局：制度、特約與手冊。**
+**A bidding-system and conventions handbook plus club community site for a university bridge club, with Claude-powered import of Word and PDF documents into structured content.**
 
-社團的叫牌制度與各項橋牌特約，過去散落在一份份 Word 檔裡，常常找不到、版本也對不上。淡江橋館把它們整理成一個網站：介面參考 Swagger UI，每個特約是一張可展開的卡片，裡面再分層收合各個段落與叫牌表，社員可以自己找到需要的特約、展開來複習，也能把某一段的連結直接貼給隊友。
+The Tamkang University Bridge Club (TKU) kept its bidding system and conventions in dozens of Word files that were hard to find and often out of date. TKU BridgeHall (淡江橋館) turns them into a searchable, deep-linkable handbook: each convention is a collapsible card with nested sections and bidding tables, in a layout inspired by Swagger UI. Accounts, content and the AI import run on the sister project [TKU BridgeTable](https://github.com/GeneCLee6/TKU-BridgeTable), a Cloudflare Worker.
 
-目前收錄的特約：
+**Live:** https://tku-bridge-hall.vercel.app (the club's content is for signed-in members only, so visitors see the sign-in page)
 
-| 特約 | 英文 | 來源文件 |
-| --- | --- | --- |
-| 雷本索特約 | Lebensohl | 雷本所特約（1NT遭插叫的答叫原則） |
-| 對抗不尋常2NT | Defense vs. Unusual 2NT | 如何對抗弱跳叫2NT兩低 |
-| 1NT的答叫 | Responses to 1NT | 1NT的答叫 |
-| 1H 2H（淡江用） | After a Single Raise of Responder’s Major | 1H 2H(淡江用) |
-| 開叫高花之滿貫詢問叫 | Jacoby 2NT | J2N |
-| Bergen加叫（松濤版） | Bergen Raises | Bergen |
-| 橋牌防守信號 | Defensive Signals | 橋牌防守信號 |
-| 2D 開叫 | 2♦ Opening | 2D open(ppq20131029) |
-| 開叫2NT及答叫 | 2NT Opening and Responses | 開叫2NT答叫(ppq終極版20130511) |
-| 新低花迫叫 | New Minor Forcing | NMF |
-| 好壞2NT（松濤版） | Good/Bad 2NT | 好壞2NT的約定叫品(松濤20160226) |
-| 開叫高花之滿貫詢問叫（舊版） | Major Slam Ask (2011 version) | 1S 2NT舊版(doblue 20110719) |
-| 回答性賭倍 | Responsive Double | Responsive dbl 回答性賭倍 |
-| 制度總覽（舊講義）：總覽、1♣、1♦、1♥/1♠、1NT/2NT、2♣與阻塞叫、賭倍、競叫與技光、觀念與防禦 | TKU Natural System (2010 handbook) | 淡江大學-我們的制度(修訂版) |
+<p align="center">
+  <img src="tests/browser/__screenshots__/general-convention-desktop-light.png" alt="A convention page: catalogue on the left, collapsible sections with a response table and pending-review notes, page outline on the right" width="800" />
+  <br />
+  <sub>A convention page (a baseline from the visual regression suite, rendered with a made-up test convention, not club content).</sub>
+</p>
 
-舊講義是 2010 年 13 點開叫的版本；現行為 12 點開叫、1NT 15-17、2NT 20-21、2♣ 22+、1NT forcing、2/1 迫叫成局。網站上以「現行制度」標出差異，與特約衝突時以特約為準。
+## What it does
 
-原始 Word 檔不放在 repo；檔名與特約的對照見 [`docs/README.md`](docs/README.md)。
+- **Handbook**: conventions as collapsible cards with nested sections, auctions and response tables; deep links to every section; fuzzy search over names, tags, calls and text (searching `2D` finds `2♦`); A4 print layout for one convention or the whole book. Unclear passages in the source are marked "pending" instead of being guessed.
+- **Online editing with review**: members with permission edit in a live-preview editor; changes go through draft, review and publish, with version history, diffs, restore, conflict warnings and an audit log.
+- **AI import**: upload a `.doc`, `.docx` or `.pdf`; Claude turns it into the site's structured format (sections, tables, lists, category) as a draft that a person checks in the editor before publishing. Articles for the club library can be imported the same way.
+- **System profiles and system cards**: a team or partnership can layer its own agreements over the club's system, compare them, and fill in system cards (WBF, Chinese Taipei federation templates) exported to Word or PDF.
+- **Learning and community**: articles and e-books, learning paths, practice quizzes, a glossary, teams and a forum shared with BridgeTable.
+- **Installable PWA** that keeps pages a member has opened for offline reading; six reading styles, light and dark. The UI is in Traditional Chinese, the club's language.
 
-內容逐字轉錄自原始文件；原文有疑義之處在網站上以「待確認」標示，清單見 [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md#目前的待確認清單)。
+## Tech stack
 
-## 帳號、線上編輯與匯入
-
-- **帳號與淡江牌桌共用**：在任一邊註冊（需要邀請碼，管理員核准後才能登入），兩個網站都用同一組帳號登入。登入頁可以顯示／隱藏密碼，也能用「忘記密碼」以帳號＋邀請碼重設。閱讀橋譜不需要登入。
-- **權限**：管理員在「社團管理」核准申請，並開給社員「線上編輯」或「匯入檔案」權限。
-- **線上編輯**：有權限的人在卡片上按鉛筆就能修改，或新增特約；有即時預覽、版本紀錄、還原與衝突提醒。
-- **匯入檔案**：把 .doc／.docx／.pdf 交給 AI（Claude），照網站格式整理出標題、子標題與各段內容並歸到合適的分類，在編輯器確認後發布。
-
-使用說明見 [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md) 第 6 節，架構見 `ARCHITECTURE.md` §4.1–4.4。
-
-## 文件
-
-| 文件 | 內容 |
+| Layer | Technology |
 | --- | --- |
-| [`docs/PRD/`](docs/PRD/README.md) | 產品需求：總 PRD、10 個 epic 與 task；[`docs/ROADMAP.md`](docs/ROADMAP.md) 批次順序；[`docs/NEXT.md`](docs/NEXT.md) 現在的位置 |
-| [`docs/HEALTH-CHECK.md`](docs/HEALTH-CHECK.md) | 2026-10-24 專案健檢與產品建議 |
-| [`docs/DESIGN-V2.md`](docs/DESIGN-V2.md) | 介面 v2 規格（已實作，現行樣式見 `DESIGN.md`）；視覺稿 [`docs/design/mockup-v2.html`](docs/design/mockup-v2.html) |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | 資料夾結構、資料模型、路由、狀態、建置與部署 |
-| [`DESIGN.md`](DESIGN.md) | 設計系統：色彩、字體、元件、版面、無障礙、Logo |
-| [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md) | 幹部新增特約的逐步說明 |
-| [`RULES.md`](RULES.md) | 工程慣例與 commit 格式 |
-| [`CLAUDE.md`](CLAUDE.md) | 給 AI 協作者的專案說明 |
+| Frontend | React 19, TypeScript (strict), Vite, styled-components, React Router, Radix Accordion (WAI-ARIA), Fuse.js |
+| Documents | `cfb` (legacy `.doc` parsing in the browser), `pdfjs-dist` (PDF reader), `docx` (Word export) |
+| Hosting | Static site on Vercel; `/api/*` is rewritten to the TKU BridgeTable Worker (Cloudflare Workers, Durable Objects, R2) |
+| AI | Anthropic Claude API with structured outputs, called from the Worker |
+| Quality | Vitest + Testing Library, Playwright with axe, Lighthouse CI, oxlint, GitHub Actions |
 
-## 技術
+## Architecture
 
-- React 19 + TypeScript（strict）+ Vite
-- styled-components 6（主題、淺色/深色，花色固定四色牌）
-- `@radix-ui/react-accordion`：無樣式、符合 WAI-ARIA 的收合元件
-- `fuse.js`：特約名稱、標籤、叫品與內文的模糊搜尋
-- `react-router-dom`：每個特約與段落的深層連結
-- Vitest + Testing Library；oxlint
+```mermaid
+flowchart LR
+  U["Browser (React SPA, PWA)"] -- "/api/*" --> V["Vercel rewrite"]
+  V --> W["TKU BridgeTable Worker: accounts, conventions, versions, reviews"]
+  U -- "import upload with a one-time ticket" --> W
+  W -- "structured output, streamed back" --> C["Claude API"]
+  P["Private content repo (built-in conventions)"] -- "npm run seed-builtin" --> W
+  W -- "daily export (GitHub Actions)" --> P
+```
 
-選擇理由見 `ARCHITECTURE.md` §5。
+- The site ships **no convention text**: built-in conventions are seeded into the Worker from a private repository, and members' edits are stored there as versions layered over the built-in ones. The page loads a manifest and fetches each convention when it is opened.
+- `src/lib/api.ts` mirrors the Worker's protocol types; [`ARCHITECTURE.md`](ARCHITECTURE.md) covers the data model, routing, content loading, editor and import (sections 3 and 4).
 
-## 開始使用
+## Engineering highlights
 
-需要 Node.js 22。
+1. **Recursive content from a non-recursive schema.** Conventions are trees of sections, but Claude's structured outputs cannot describe recursive JSON schemas. The import schema is therefore flat: each section points to its parent with `parentId` and list items carry a `level`, and `src/lib/importResult.ts` rebuilds the tree on the client. A round-trip test flattens every convention and rebuilds it, and the result must be identical.
+2. **Keeping two repositories' types in sync.** The handbook depends on types and constants defined in BridgeTable. A GitHub Actions job checks out BridgeTable's `main` and runs type-level and value-level parity checks (`npm run parity`) on every push and also every morning, because the backend can change without a push here.
+3. **Club content stays out of a public repository.** The repository is public but the club's material is not. Built-in conventions live in a private repository; tests, docs and screenshots use made-up fixtures; CI checks the real content with a deploy key but only prints file names, test names and counts; and the build fails if any convention text ends up in `dist/`. Live content is exported to the private repository every day as a backup.
+4. **Parsing Word files in the browser.** Old `.doc` files are OLE compound documents. The import page reads them with `cfb`, walks the piece table to recover the text, and keeps bold, tables and Symbol-font suit glyphs (♠♥♦♣) before sending text to the Worker. Uploads go straight to the Worker with a one-time ticket, because long documents take minutes and would exceed the Vercel proxy's time limit.
+5. **Performance and accessibility as CI gates.** The home page's JavaScript must stay under 150 kB gzip (heavy pages and libraries are lazy-loaded), Lighthouse fails the build below 0.95 for accessibility, Playwright runs axe and keyboard checks and compares screenshots in all six styles in light and dark, and after each production deploy a smoke test confirms the live site serves the exact commit.
+
+## Getting started
+
+Requires Node.js 22.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5174
 ```
 
-登入、編輯、匯入要有後端：在 `TKU-BridgeTable` 執行 `npm run dev`（http://localhost:5173），本站的 `/api` 會自動轉過去；後端在別的網址時設 `TABLE_URL`（例如 `TABLE_URL=http://localhost:5377 npm run dev`）。只看內容不需要後端。
+Content, sign-in, editing and import all need the backend: run `npm run dev` in [TKU BridgeTable](https://github.com/GeneCLee6/TKU-BridgeTable) (http://localhost:5173) and this site's `/api` is proxied to it. If the backend runs elsewhere, set `TABLE_URL` (for example `TABLE_URL=http://localhost:5377 npm run dev`). The AI import needs `ANTHROPIC_API_KEY` on the backend.
 
-| 指令 | 說明 |
+Maintainer scripts read tokens from a local, git-ignored `.env.seed` (never committed): `BOOK_SEED_TOKEN` for `npm run seed-builtin` and `BOOK_EXPORT_TOKEN` for `npm run export-content`. They also need access to the private content repository; nothing else does.
+
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | 開發伺服器（熱更新），預設 http://localhost:5174 |
-| `npm run build` | 型別檢查並建置到 `dist/` |
-| `npm run preview` | 預覽建置結果，預設 http://localhost:4173 |
-| `npm run typecheck` | 只做型別檢查 |
+| `npm run dev` | Development server, http://localhost:5174 |
+| `npm run build` | Type check and production build to `dist/` |
+| `npm run preview` | Preview the build, http://localhost:4173 |
+| `npm run typecheck` | Type check only |
 | `npm run lint` | oxlint |
-| `npm test` | 執行一次全部測試 |
+| `npm test` | All Vitest tests (with made-up fixture conventions) |
+| `npm run test:browser` | Playwright: screenshot comparison, axe and keyboard checks |
+| `npm run budget` | Performance budget check (run after `npm run build`) |
+| `npm run parity` | Type parity with a checkout of TKU BridgeTable |
 
-## 新增一個特約
+## Testing and CI
 
-平常用網站的「新增特約」或「匯入檔案」就好。要做成**內建特約**：
+GitHub Actions ([`.github/workflows/`](.github/workflows)):
 
-1. 內建特約的原文在 private repo `GeneCLee6/TKU-BridgeHall-content`（這個 repo 是公開的，原文不放這裡）：有權限的人 `git clone https://github.com/GeneCLee6/TKU-BridgeHall-content.git src/content-private`（已在 `.gitignore`）。
-2. 在 `src/content-private/conventions/` 新增 `<slug>.ts`，匯出一個符合 `Convention` 型別的物件，在 `src/content-private/index.ts` 的 `conventions` 陣列登記它，對那個 repo 發 PR。
-3. `npm test`：有 `src/content-private/` 時多跑真內容的測試（slug 與段落 id 是否唯一、必填欄位、叫品格式與花色符號、待確認數量）。
-4. `npm run seed-builtin`（預演）→ `-- --apply` 寫到牌桌才會上線。
+- **CI** on every push and PR: lint, type check, Vitest, production build, real-content checks (when the deploy key is available), performance budget, Playwright browser tests in Playwright's container, and Lighthouse CI.
+- **Table type parity** against TKU BridgeTable on every push and daily.
+- **Production smoke test** after each Vercel deployment of `main`: waits until the live site reports the deployed commit, then checks pages, deep links and assets.
+- **Content backup**: a daily export of all live content to the private content repository.
 
-完整步驟、欄位說明與範本見 [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md)。不需要修改任何元件。
+Merging to `main` deploys automatically on Vercel; changes that touch the BridgeTable API are merged and deployed there first.
 
-這個 repo 的測試用 `tests/fixtures/` 的**虛構特約**；`src/content-private/` 是內建特約的**種子與真內容測試資料**：特約的真相在淡江牌桌的 Worker（內建層＋網站上發布的線上版本），寫入用 `npm run seed-builtin`。讀者實際讀到的全部特約每天匯出備份到同一個 private repo 的 `content-backup` 分支（`npm run export-content`、workflow「Content backup」，CONTENT_GUIDE.md §6.5）。
+## Project status
 
-## 手機 App
+Live in production on Vercel; the content is for signed-in club members. Built in October and November 2026: about 130 commits, most merged through pull requests. Some planned work is still open (for example, review workflows for team and partnership system profiles); see [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-網站可以安裝成手機 App（PWA），之後從主畫面圖示全螢幕開啟，沒有網路也能看已讀過的內容：
+## Documentation
 
-- **iPhone／iPad**：用 Safari 開啟網站 → 下方「分享」→「加入主畫面」。
-- **Android**：用 Chrome 開啟網站 → 右上角「⋮」→「安裝應用程式」或「加到主畫面」。
-- 網站頁首（手機版在選單裡）也有「安裝 App」按鈕：瀏覽器支援時直接安裝，否則顯示上面的步驟。
+Planning and design documents in `docs/` (and the design documents at the root) are written in Chinese, the working language of the project.
 
-## Logo
-
-| 檔案 | 用途 |
+| Document | Contents |
 | --- | --- |
-| `public/logo.svg` | 完整標誌：屋簷與拱門＋TKU 字標＋「淡江橋館 BridgeHall」 |
-| `public/logo-mark.svg` | 只有屋簷與拱門圖形 |
-| `public/favicon.svg` | 網站圖示（深藍圓角底＋拱門） |
-| `public/icon-192.png`、`icon-512.png`、`icon-maskable-512.png`、`apple-touch-icon.png` | 手機 App 圖示 |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Folder structure, data model, routing, content loading, editor, import, CI/CD |
+| [`DESIGN.md`](DESIGN.md) | Design system: colours, type, components, layout, accessibility |
+| [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md) | How club officers add and edit conventions |
+| [`docs/PRD/`](docs/PRD/README.md), [`docs/ROADMAP.md`](docs/ROADMAP.md) | Product requirements, epics and roadmap |
+| [`RULES.md`](RULES.md), [`CLAUDE.md`](CLAUDE.md) | Engineering conventions and notes for AI coding agents |
 
-淡江橋館用「拱門」，姊妹站淡江牌桌（TKU BridgeTable）用「宮燈」，兩個 App 在手機主畫面上一眼就能分辨。
+## How it's built
 
-設計概念與使用規範見 `DESIGN.md` §8。標誌為原創圖形，未使用淡江大學校徽或任何註冊商標。
+Built spec-first with AI coding agents (Claude Code); every change goes through review, tests and CI.
+
+## Notes
+
+The logo is original artwork and does not use any university crest or registered trademark. Convention content is transcribed from the club's own documents and is not included in this repository.
