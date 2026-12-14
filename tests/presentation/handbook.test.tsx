@@ -348,7 +348,7 @@ describe('the whole book', () => {
     expect(trigger(/^測試制度（虛構）/)).toHaveTextContent('種類：制度章節')
     expect(trigger(/^測試制度（虛構）/)).toHaveTextContent('程度：入門')
     const menu = within(screen.getByRole('navigation', { name: '特約目錄' }))
-    expect(menu.getByRole('link', { name: /^測試特約乙（虛構）s*Fixture Beta/ })).toHaveTextContent('種類：防禦程度：進階')
+    expect(menu.getByRole('link', { name: /^測試特約乙（虛構）\s*Fixture Beta/ })).toHaveTextContent('種類：防禦程度：進階')
   })
 
   it('prints with a cover, a contents page and each convention headed by its name (e9-t10)', async () => {
