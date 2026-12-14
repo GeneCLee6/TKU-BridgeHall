@@ -2,7 +2,7 @@
 
 ## 1. 總覽
 
-靜態網站（Vercel），**不含任何特約內容**（L0，2026-10-29，使用者決定）：內建特約與社員在網站上的修改都存在姊妹站**淡江牌桌**的 Worker，只給登入的社員；開頁面時抓 manifest，線上修改疊在內建特約上（§4、§4.1）。內建特約的原始檔是 private repo `GeneCLee6/TKU-BridgeHall-content` 的 TypeScript 資料檔（2026-10-30 起；這個 repo 是公開的），clone 到 gitignore 的 `src/content-private/`，由 `npm run seed-builtin` 寫入牌桌（§4「內建特約」、§4.0）。帳號也是淡江牌桌的：`vercel.json` 把 `/api/*` 轉給它，所以 cookie 屬於本站（§4.2）。
+靜態網站（Vercel；唯一的例外是問手冊的 Vercel function `api/rag.ts`，§4.11），**不含任何特約內容**（L0，2026-10-29，使用者決定）：內建特約與社員在網站上的修改都存在姊妹站**淡江牌桌**的 Worker，只給登入的社員；開頁面時抓 manifest，線上修改疊在內建特約上（§4、§4.1）。內建特約的原始檔是 private repo `GeneCLee6/TKU-BridgeHall-content` 的 TypeScript 資料檔（2026-10-30 起；這個 repo 是公開的），clone 到 gitignore 的 `src/content-private/`，由 `npm run seed-builtin` 寫入牌桌（§4「內建特約」、§4.0）。帳號也是淡江牌桌的：`vercel.json` 把 `/api/*` 轉給它，所以 cookie 屬於本站（§4.2）。
 
 ```
 瀏覽器 ──/api/*──► Vercel rewrite ──► 淡江牌桌 Worker（帳號、內建特約、線上內容、版本、匯入）
@@ -43,6 +43,7 @@ TKU-BridgeHall/
 │  ├─ strings.ts            所有介面文字
 │  ├─ App.tsx、main.tsx
 ├─ tests/                   content／lib／presentation 三層測試；fixtures/ 是虛構的特約（不是社團內容），browser/ 是 Playwright
+├─ api/                    Vercel function：rag.ts（/api/rag，問手冊，§4.11）；_rag/ 是它的模組（`_` 開頭不是端點）
 ├─ scripts/content-source.ts 腳本讀 src/content-private/ 的地方（找不到就說要先 clone）
 ├─ .github/workflows/ci.yml lint → typecheck → test → build →（有 CONTENT_REPO_KEY 時）真內容檢查 → budget
 └─ *.md                     文件（README、PRD、DESIGN、ARCHITECTURE、CONTENT_GUIDE、RULES、CLAUDE）
@@ -249,6 +250,7 @@ interface Article { slug; title; authors: string[]; series; level?; summary; cov
 | `/login` | 登入、註冊、忘記密碼；`?next=` 登入後回到原頁。**未登入時唯一看得到的頁面**：其他路由都導來這裡（§4.2「全站要登入」） |
 | `/account` | 我的帳號：權限、頭像、顯示（個人設定）、修改密碼 |
 | `/settings` | 個人設定（e9-t15，lazy）：風格、版面、明暗、字體、字級、花色顏色、密度 |
+| `/ask` | 問手冊（E12，lazy，§4.11）：一句話問手冊，AI 只根據檢索到的段落回答並逐句附出處；`?q=` 是搜尋框帶過來的字 |
 | `/forum/manage` | 討論區管理（e11-t17，幹部；板面只有管理員）：檢舉清單、板面增改排序刪 |
 | `/forum/search?q=` | 搜尋討論（e11-t18）：標題與文字區塊，結果列表＋載入更多 |
 | `/forum/mine`、`/forum/mentions` | 我的貼文、提到我的（e11-t10）：`feed?author=`／`feed?mentions=`，沒有發文框 |
@@ -472,6 +474,18 @@ interface Article { slug; title; authors: string[]; series; level?; summary; cov
 - **匿名分析**（e10-t07）：事件 `page`（`App.tsx` 的 `Analytics` 在路由變化時送；特約頁帶 slug）、`search`（`SearchBar` 停 1.5 秒或點結果時的詞，trim 後 2～50 字，同一詞不連送）、`profile-switch`（`ProfileContext.choose`，只送種類：`club`／`team`／`pair`）、`quiz-answer`（`PracticePage` 選答時，slug＋對錯）。slug 不合 `[\w-]{1,100}` 就不帶。佇列每 30 秒、滿 50 筆、或 `visibilitychange`（hidden）／`pagehide` 時送 `POST /api/book/events`（`BookAnalyticsBatch`）。`visitor` 是每個 ISO 週（UTC、週一起，同牌桌）重新產生的 32 字元隨機 hex，存 localStorage `tku-bridgebook:visitor`（`{ week, id }`），只讓牌桌算每週人數。
 - **開關**：讀者在個人設定「傳送匿名使用統計」（prefs 的 `analytics`：沒選過時不存這個欄位，跟預設，舊的 prefs 與測試照舊；預設開，瀏覽器有 `navigator.globalPrivacyControl` 或 `doNotTrack === '1'` 時預設關；「全部恢復預設」不動它）。關掉時佇列清空。社團層級的開關在管理頁（只有管理員，`PUT /api/book/analytics/settings`），關閉時牌桌丟掉收到的事件；前端不知道社團開關，照常送。
 - **管理頁**：「使用統計」（bookEdit 與管理員；`GET /api/book/analytics`）：每週活躍人數與瀏覽數兩張長條圖（各自的刻度，`colors.primary`，`aria-hidden`；同樣的數字在可展開的表格裡給螢幕閱讀器）、最近 28 天熱門特約（slug 用 `useContent().conventions` 轉成名稱，找不到就顯示 slug）、熱門搜尋、制度集切換次數、練習答題數與正確率。「錯誤回報」：最近 100 筆（`GET /api/book/errors`），時間、種類、訊息（有 stack 時展開）、次數、頁面、版本，「清空」（`DELETE`）。呼叫在 `lib/telemetryApi.ts`、文字在 `components/admin/telemetryStrings.ts`（都只在 lazy 的管理頁）；型別在 `lib/api.ts`，對拍在 `parity/table-types.ts`。
+
+### 4.11 問手冊（E12；`api/rag.ts`、`api/_rag/`、`src/lib/rag/`、`pages/AskPage.tsx`）
+
+規格、成本估算與評估在 `docs/PRD/e12-handbook-qa.md`。
+
+- **為什麼 `/api/rag` 不轉給牌桌**：`api/rag.ts` 是這個網站自己的 Vercel function；Vercel 先找檔案系統（含 `api/` 的 function），找不到才套 `vercel.json` 的 rewrite，所以只有這一條 `/api` 留在橋館，其他照舊轉牌桌。開發時 `vite.config.ts` 的 `ragApi` middleware 在 proxy 之前用同一個 handler 回答。
+- **身分**：function 把瀏覽器的 cookie 與 `X-Club-Id` 轉給牌桌 `GET /api/me`（`api/_rag/table.ts`），401 就拒絕；帳號邏輯不重寫。手冊內容也用同一個 cookie 向牌桌拿（`/api/book/search-index`、`/api/book/manifest`、`/api/book/builtin/:slug`、`/api/book/content/:slug`），規則同搜尋框的 `mergeIndex`：線上隱藏的不用、線上改過或新增的用已發布的內容建紀錄。語料在 function 的記憶體存 5 分鐘（每個社團一份），回答依**社團版**，不依讀者的制度集。
+- **流程**（`api/_rag/handler.ts`，純函式，測試用假牌桌與 mock 的 Claude）：Origin → 社員 → 金鑰 → 問題（≤ 300 字）→ 答案快取 → BM25 前 6 段（`lib/rag/retrieve.ts`；0 段直接回找不到、不呼叫模型）→ 每人每日次數、全站每日預算 → 段落文字（`lib/rag/passages.ts`：叫品配意義、待確認）→ Claude（`api/_rag/claude.ts`，固定 system prompt、`max_tokens`、effort low）→ `parseAnswer` 檢查引用（沒有有效引用就當找不到）→ 記花費、存快取。
+- **儲存**（`api/_rag/store.ts`）：有 `UPSTASH_REDIS_REST_URL`／`UPSTASH_REDIS_REST_TOKEN`（或 Vercel KV 的 `KV_REST_API_URL`／`KV_REST_API_TOKEN`）時用 Upstash Redis（所有 instance 共用）；沒有時用記憶體（每個 instance 各自計數，冷啟動分散時可能超過上限）。key：`rag:q:<台灣日期>:<社團>:<帳號>`、`rag:spend:<台灣日期>`（微美元）、`rag:a:<雜湊>`（答案；雜湊含 prompt 版本、模型、語言、內容版本、社團、正規化後的問題）。
+- **環境變數**（Vercel，都沒有 `VITE_`）：`ANTHROPIC_API_KEY`（必要；沒有時回 `not_configured`）、`RAG_MODEL`（預設 `claude-haiku-5-5`）、`RAG_USER_DAILY_LIMIT`（20）、`RAG_DAILY_BUDGET_USD`（1）、`RAG_MAX_TOKENS`（1024）、`RAG_CACHE_TTL_SECONDS`（86400）、`RAG_ALLOWED_ORIGINS`、`TABLE_URL`。
+- **共用**：`src/lib/rag/` 是純函式（瀏覽器、function、評估腳本共用，所以量的就是上線的那一套）；`api/_rag/` 不 import `src/lib/api.ts`（那是瀏覽器程式），需要的牌桌欄位在 `table.ts` 另外宣告，`tests/api/rag.test.ts` 檢查它們是 `lib/api.ts` 型別的子集。`@anthropic-ai/sdk` 只在 `api/` 與 `scripts/`，不進網站的 bundle。
+- **評估**：`npm run rag-eval`（`scripts/rag-eval.ts`；`--retrieval-only` 不花錢、`--mode both` 加整本基準、`--content private --file …` 用真內容），報告在 `tmp/rag-eval/`。
 
 ## 5. UI 函式庫選擇
 

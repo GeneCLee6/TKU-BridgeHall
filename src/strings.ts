@@ -6,6 +6,8 @@ export const strings = {
   searchLabel: '搜尋特約、標籤或叫品',
   searchPlaceholder: '特約名稱或叫品，如 2♦',
   searchEmpty: '找不到符合的內容',
+  /** Under the search results: the same words as a question to 問手冊 (E12, /ask) */
+  askHandbook: (query: string) => `問手冊（AI）：「${query}」`,
   searchResults: (n: number) => `${n} 筆結果`,
   expandAll: '全部展開',
   collapseAll: '全部收合',

@@ -61,6 +61,8 @@ const TeamCardsPage = lazy(() => import('./pages/TeamCardsPage.tsx').then((m) =>
 const LoginPage = lazy(() => import('./pages/LoginPage.tsx').then((m) => ({ default: m.LoginPage })))
 const AccountPage = lazy(() => import('./pages/AccountPage.tsx').then((m) => ({ default: m.AccountPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx').then((m) => ({ default: m.SettingsPage })))
+// 問手冊 (E12): AI answers from the handbook's sections, with citations
+const AskPage = lazy(() => import('./pages/AskPage.tsx').then((m) => ({ default: m.AskPage })))
 const EbooksPage = lazy(() => import('./pages/EbookPages.tsx').then((m) => ({ default: m.EbooksPage })))
 const EbookPage = lazy(() => import('./pages/EbookPages.tsx').then((m) => ({ default: m.EbookPage })))
 // 文章編輯器 (e5-t07)
@@ -177,6 +179,7 @@ export function App() {
                 <Route path="/learn/:pathId/edit" element={<LearnEditorPage />} />
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/ask" element={<AskPage />} />
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/glossary/edit" element={<GlossaryEditorPage />} />
                 <Route path="/new" element={<EditorPage />} />
