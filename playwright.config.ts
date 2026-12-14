@@ -17,7 +17,7 @@ import { defineConfig } from '@playwright/test'
  *   commit them: `gh run download <run id> -n browser -D tmp/browser` and copy
  *   tmp/browser/tests/browser/__screenshots__ over tests/browser/__screenshots__.
  * - Or, with Docker:
- *   docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.64.0-noble \
+ *   docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble \
  *     sh -c "npm ci && npx playwright test --update-snapshots"
  * - Locally without Docker, `PW_CHANNEL=msedge npm run test:browser` draws the screens with the
  *   installed Edge; `--update-snapshots` writes them, to look at only: do not commit those.
