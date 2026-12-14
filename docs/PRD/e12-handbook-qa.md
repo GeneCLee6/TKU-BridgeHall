@@ -121,7 +121,7 @@ NEXT.md §5 原本把「AI 問答（問制度）」放在「有 RAG 價值但要
 
 ## Task 拆分
 
-**RAG-M1（R1）**
+**RAG-M1（R1，PR #84）**
 
 - [x] `e12-t01` `src/lib/rag/retrieve.ts`：中文兩字詞＋叫品的 tokenizer、欄位加權 BM25、檢索 0 段時不呼叫模型 · AC-12.1
 - [x] `e12-t02` `api/rag.ts`、`api/_rag/`：社員驗證（轉 cookie 給牌桌）、語料（search-index＋線上改過的特約）、段落文字、固定 prompt、Claude 呼叫、引用解析與強制、拒答 · AC-12.2, AC-12.3
