@@ -37,6 +37,7 @@
 - **花色在無障礙名稱中是中文**（`Suit` 的 `aria-label`），例如「開叫1♠時」的名稱是「開叫1黑桃時」。
 - **效能預算在 CI 擋**（`npm run budget`，`scripts/check-budget.mjs`）：首頁 JS gzip ≤ 150 kB（2026-10-30 約 126 kB；字串放各頁自己的 `*Strings.ts`，不要再塞進 `strings.ts`）、`dist/` 不得含任何特約文字。新功能的大頁面或函式庫用 `React.lazy`／動態 `import()`。
 - **「待確認」數量寫在測試裡**：真特約的在 private repo 的 `tests/content/conventions.test.ts`，虛構特約的在這裡的同名檔；新增或解決時要同步更新。
+- **`/api/rag` 不是牌桌的**：它是這個網站的 Vercel function（`api/rag.ts`，問手冊，ARCHITECTURE.md §4.11），其他 `/api/*` 才轉給牌桌。`api/_rag/` 不能 import `src/lib/api.ts`（瀏覽器程式，node 專案的型別檢查會失敗）；`@anthropic-ai/sdk` 不要 import 進 `src/`。
 - **兩組測試**：`tests/` 用虛構特約（Vitest 專案 `public`）；有 `src/content-private/` 時 `npm test` 多跑專案 `content`（private repo 的 `tests/`，讀真特約，`tests/fixtures/builtin.ts` 依 `BOOK_CONTENT=private` 切換）。CI 用 secret `CONTENT_REPO_KEY` checkout，沒有就跳過並在 log 說明；這個 repo 的 log 是公開的，CI 的真內容步驟只印檔名、測試名稱與數量。
 - **`cfb` 是 CommonJS**：Node 只給 default export，打包工具給具名 export，用 `docText.ts` 開頭的寫法取得。
 - **捲動框裡的 `.visually-hidden` 要有定位的祖先。** 它是 `position: absolute`；沒有定位祖先時會跑出 `overflow: auto` 的框，把整頁撐長（編輯器的預覽曾因此在下方多出幾千 px 空白）。捲動框加 `position: relative`。
@@ -56,4 +57,5 @@ npm run seed-builtin  # 內建特約（src/content-private/）寫到牌桌：預
 npm run export-content  # 牌桌上讀者讀到的全部特約匯出到 tmp/content-export/（唯讀權杖 BOOK_EXPORT_TOKEN，在 .env.seed）
 npm run test:browser  # Playwright：截圖比對＋axe＋鍵盤（本機可加 PW_CHANNEL=msedge 用已安裝的 Edge）
 npm run preview    # http://localhost:4173
+npm run rag-eval -- --retrieval-only  # 問手冊（E12）的評估；不加 --retrieval-only 要 ANTHROPIC_API_KEY（會花錢），--mode both 加整本基準
 ```

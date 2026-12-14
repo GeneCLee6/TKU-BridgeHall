@@ -42,6 +42,21 @@ const stampServiceWorker = (): Plugin => {
 // (`npm run dev` in TKU-BridgeTable) unless TABLE_URL points elsewhere.
 const tableUrl = process.env.TABLE_URL ?? 'http://localhost:5173'
 
+// 問手冊 (E12): /api/rag is this site's own Vercel function (api/rag.ts), not the Worker's. In
+// development the same handler answers it here, before the /api proxy; it asks the Worker at
+// TABLE_URL who is signed in and for the handbook, and needs ANTHROPIC_API_KEY in the environment.
+const ragApi = (): Plugin => ({
+  name: 'rag-api',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use('/api/rag', (req, res, next) => {
+      import('./api/_rag/node.ts')
+        .then(({ ragEndpoint }) => ragEndpoint({ ...process.env, TABLE_URL: process.env.TABLE_URL ?? tableUrl })(req, res))
+        .catch(next)
+    })
+  },
+})
+
 // The club's built-in conventions are in the private repository GeneCLee6/TKU-BridgeHall-content,
 // checked out (gitignored) into src/content-private/ by those who have access (CONTENT_GUIDE.md §0).
 // The tests in tests/ use made-up conventions (tests/fixtures); with the checkout, the project
@@ -51,7 +66,7 @@ const hasPrivateContent = existsSync(join(PRIVATE_CONTENT, 'index.ts'))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), appVersion(), stampServiceWorker()],
+  plugins: [react(), appVersion(), stampServiceWorker(), ragApi()],
   // dist/.vite/manifest.json maps chunks to source modules for scripts/check-budget.mjs
   build: {
     manifest: true,

@@ -17,7 +17,8 @@ const SETTLED_MS = 1500
 
 /**
  * Searches convention names, aliases, tags, bids and meanings, and the library's articles; results are deep links.
- * Signed-in members also get the forum's posts, as a 討論 group after them (e11-t18).
+ * Signed-in members also get the forum's posts, as a 討論 group after them (e11-t18), and a link
+ * that asks 問手冊 the same words (E12).
  * `onFocus` lets the page load the content to search while the reader starts typing.
  */
 export function SearchBar({ search, onFocus }: { search: SearchFn; onFocus?: () => void }) {
@@ -78,6 +79,10 @@ export function SearchBar({ search, onFocus }: { search: SearchFn; onFocus?: () 
           <Suspense fallback={null}>
             <SearchForum query={query} onPick={pick} />
           </Suspense>
+          {/* Words that are a question rather than a keyword: ask the handbook (E12) */}
+          <Ask to={`/ask?q=${encodeURIComponent(query.trim())}`} onClick={pick}>
+            {strings.askHandbook(query.trim())}
+          </Ask>
         </Results>
       )}
     </Wrap>
@@ -122,6 +127,16 @@ const Field = styled.div`
   input::placeholder {
     text-overflow: ellipsis;
   }
+`
+
+const Ask = styled(Link)`
+  display: block;
+  margin-top: ${({ theme }) => theme.space(2)};
+  padding: ${({ theme }) => theme.space(2)};
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  color: ${({ theme }) => theme.colors.primary};
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 `
 
 const Results = styled.div`

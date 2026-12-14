@@ -12,6 +12,7 @@ import type { Profile } from './account.ts'
 import { strings } from '../strings.ts'
 import { clubHeaders } from './club.ts'
 import type { SpecShows, SystemSpec } from './systemSpec.ts'
+import type { AskLang, RagAnswerResponse, RagStatus } from './rag/types.ts'
 
 export type { ArticleSeries }
 
@@ -986,6 +987,15 @@ export const api = {
     decline: (id: string) => post<{ ok: true }>(`/api/club/pairs/${encodeURIComponent(id)}/decline`),
     /** Ends an active partnership (its profile stays); on a pending one, takes it back or declines it (then null) */
     end: (id: string) => post<{ pair: Partnership | null }>(`/api/club/pairs/${encodeURIComponent(id)}/end`).then((r) => r.pair),
+  },
+
+  /**
+   * 問手冊 (E12): this site's own function api/rag.ts, not the Worker's (the only /api path that is
+   * not forwarded). Errors are `{ error, code }` like the Worker's; the page words them by `code`.
+   */
+  rag: {
+    status: () => request<RagStatus>('/api/rag'),
+    ask: (question: string, lang: AskLang) => post<RagAnswerResponse>('/api/rag', { question, lang }),
   },
 
   book: {
