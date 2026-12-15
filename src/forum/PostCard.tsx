@@ -16,6 +16,7 @@ import { ago, isOfficer, postPath } from './forumText.ts'
 import { PostBody, usePostFiles } from './PostBlocks.tsx'
 import { ReactionBar } from './ReactionBar.tsx'
 import { ReportForm } from './ReportForm.tsx'
+import { boardName } from './boardStrings.ts'
 
 /** 2 小時前, with the full date and time for hovering and screen readers */
 export function When({ at, edited }: { at: number; edited?: number }) {
@@ -167,7 +168,7 @@ export function PostCard({
         <Meta>
           {board && (
             <TagList>
-              <Tag label={board.name} />
+              <Tag label={boardName(board)} />
             </TagList>
           )}
           <When at={post.createdAt} edited={post.editedAt} />

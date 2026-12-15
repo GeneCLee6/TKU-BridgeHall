@@ -1,4 +1,5 @@
 import { CLUB_PROFILE_ID, type ClubMember, type ProfileInput, type ProfileOverride, type ProfileSummary, type SystemProfile } from './api.ts'
+import { punct } from './i18n.ts'
 
 /**
  * 隊伍與搭檔 (E2 e2-t05, e2-t06, e2-t09): pure helpers for the team, partnership and account pages.
@@ -13,7 +14,7 @@ export function memberName(members: readonly ClubMember[], id: string): string {
 
 /** 「小明＋小華」, in the partnership's order (who invited first) */
 export const pairName = (members: readonly ClubMember[], userIds: readonly string[]): string =>
-  userIds.map((id) => memberName(members, id)).join('＋')
+  userIds.map((id) => memberName(members, id)).join(punct.plus)
 
 /** What a profile changes on its own layer: how many overrides, conventions turned off and turned on */
 export interface ProfileDiff {

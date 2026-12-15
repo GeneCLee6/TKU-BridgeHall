@@ -10,6 +10,7 @@ import type { Convention, ConventionMeta, Section } from '../types/convention.ts
 import type { Term } from '../types/glossary.ts'
 import type { Profile } from './account.ts'
 import { strings } from '../strings.ts'
+import { lang } from './i18n.ts'
 import { clubHeaders } from './club.ts'
 import type { SpecShows, SystemSpec } from './systemSpec.ts'
 import type { AskLang, RagAnswerResponse, RagStatus } from './rag/types.ts'
@@ -876,6 +877,36 @@ export const errorText = (error: unknown) =>
       : error.message
     : strings.networkError
 
+const CJK = /[\u4e00-\u9fff]/
+
+/**
+ * TKU BridgeTable's error messages in English (lib/tableMessages.ts), loaded in the background in
+ * the English interface only: the Worker answers `{ error, code, params }` with `error` in Chinese.
+ */
+let tableMessages: Record<string, string> | undefined
+export const tableMessagesReady: Promise<void> =
+  lang === 'en' && typeof window !== 'undefined'
+    ? import('./tableMessages.ts').then(
+        (m) => void (tableMessages = m.TABLE_MESSAGES_EN),
+        () => undefined,
+      )
+    : Promise.resolve()
+
+/**
+ * The words for a failed call, in the interface language: the server's own text in Chinese; in
+ * English the table's English message for its `code`, else the server's text if it is English,
+ * else a sentence for the HTTP status (never Chinese in the English interface).
+ */
+export function serverMessage(data: { error?: unknown; code?: unknown; params?: unknown }, status: number): string {
+  const text = typeof data.error === 'string' && data.error.trim() ? data.error : undefined
+  if (lang !== 'en') return text ?? strings.serverError(status)
+  const template = typeof data.code === 'string' ? tableMessages?.[data.code] : undefined
+  const params = (data.params && typeof data.params === 'object' ? data.params : {}) as Record<string, unknown>
+  if (template) return template.replace(/\{(\w+)\}/g, (_, key: string) => String(params[key] ?? ''))
+  if (text && !CJK.test(text)) return text
+  return strings.httpError(status)
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     credentials: 'same-origin',
@@ -886,7 +917,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const data = await response.json().catch(() => ({}))
   if (!response.ok)
     throw new ApiError(
-      data.error ?? strings.serverError(response.status),
+      serverMessage(data, response.status),
       response.status,
       data.code ?? '',
       data.params ?? {},

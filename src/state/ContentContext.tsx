@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { categories as bundledCategories } from '../content/categories.ts'
 import { api, type BookEntry, type BookManifest } from '../lib/api.ts'
-import { knownCategoryIds, resolveCategories } from '../lib/categories.ts'
+import { categoryStrings } from '../content/categoryStrings.ts'
+import { knownCategoryIds, localizeCategory, resolveCategories } from '../lib/categories.ts'
 import { mergeManifest, onlineConvention, type OnlineInfo, type Skipped } from '../lib/content.ts'
 import { MANIFEST_CACHE_KEY } from '../lib/memberCache.ts'
 import type { Category, Convention, ConventionMeta } from '../types/convention.ts'
@@ -128,7 +129,9 @@ export function ContentProvider({
     const bundledManifest = manifest?.builtin ?? builtinSource.fallback
     const bundledIndex = new Map(bundledManifest.map((c) => [c.slug, c]))
     const merged = mergeManifest(bundledManifest, manifest?.entries ?? [], categoryIds)
-    const categories = resolveCategories(bundledCategories, manifest?.categories, merged.conventions)
+    const categories = resolveCategories(bundledCategories, manifest?.categories, merged.conventions).map((c) =>
+      localizeCategory(c, bundledCategories, categoryStrings),
+    )
     const index = new Map(merged.conventions.map((c) => [c.slug, c]))
     // Which version of a convention `load` gives: the online one unless it is hidden
     const source = (slug: string) => {

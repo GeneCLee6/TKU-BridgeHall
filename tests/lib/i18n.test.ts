@@ -63,7 +63,6 @@ const CHINESE_ON_PURPOSE = new Set([
   'askStrings.languageNames.zh-TW',
   'cardStrings.notesTitle.zh',
   'practiceStrings.fixesPage.bankReasons.noAuction',
-  'strings.language',
   'editorStrings.rulesHint',
   'ebookStrings.fields.authors',
 ])

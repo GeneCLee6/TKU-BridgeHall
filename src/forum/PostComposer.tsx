@@ -28,6 +28,7 @@ import { isOfficer, postableBoards, problemText } from './forumText.ts'
 import { MentionTextArea } from './MentionTextArea.tsx'
 import { PostBlockView, RefBlock, usePostFiles, type PostFiles } from './PostBlocks.tsx'
 import { RefPicker } from './RefPicker.tsx'
+import { boardName } from './boardStrings.ts'
 
 interface Item {
   id: number
@@ -270,7 +271,7 @@ export function PostComposer({
               <Select value={board} onChange={(e) => setBoardId(e.target.value)}>
                 {choices.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {b.name}
+                    {boardName(b)}
                     {b.postPolicy === 'officers' ? t.officersOnly : ''}
                   </option>
                 ))}

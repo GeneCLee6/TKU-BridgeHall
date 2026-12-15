@@ -11,6 +11,7 @@ import { useAuth } from '../state/AuthContext.tsx'
 import { useContent } from '../state/ContentContext.tsx'
 import { useProfiles } from '../state/ProfileContext.tsx'
 import { strings } from '../strings.ts'
+import { pathName } from '../content/pathStrings.ts'
 
 /**
  * The home page's blocks that are not the categories (e9-t08, DESIGN-V2 §5.3): the reader's
@@ -107,7 +108,7 @@ export function FirstSteps() {
           </li>
         ))}
       </Steps>
-      <WholePath to={pathPage(path.id)}>{s.wholePath(path.name, path.lessons.length)}</WholePath>
+      <WholePath to={pathPage(path.id)}>{s.wholePath(pathName(path), path.lessons.length)}</WholePath>
     </section>
   )
 }

@@ -12,7 +12,7 @@ const zh = {
   sentenceEnd: '。',
   tagline: '橋藝社的制度與牌局',
   /** The header's EN / 中 switch (lib/i18n.ts) */
-  language: '介面語言 Language',
+  language: '介面語言',
   searchLabel: '搜尋特約、標籤或叫品',
   searchPlaceholder: '特約名稱或叫品，如 2♦',
   searchEmpty: '找不到符合的內容',
@@ -97,6 +97,23 @@ const zh = {
   /** When a request fails without a message of its own (lib/api.ts) */
   networkError: '連不上伺服器，請確認網路後再試一次',
   serverError: (status: number) => `伺服器回應 ${status}`,
+  /** A server error with no words in the interface language (lib/api.ts), by HTTP status */
+  httpError: (status: number) =>
+    status === 401
+      ? '請先登入。'
+      : status === 403
+        ? '你沒有權限做這件事。'
+        : status === 404
+          ? '找不到這個項目，可能已經被刪除。'
+          : status === 409
+            ? '有人剛改過這個項目，請重新整理後再試。'
+            : status === 413
+              ? '檔案或內容太大了。'
+              : status === 429
+                ? '太頻繁了，請稍後再試。'
+                : status >= 500
+                  ? `伺服器發生錯誤（${status}），請稍後再試。`
+                  : `伺服器不接受這個請求（${status}）。`,
   save: '儲存',
   saved: '已儲存',
   cancel: '取消',
@@ -274,7 +291,7 @@ const en: Widen<typeof zh> = {
   titleSeparator: ' | ',
   sentenceEnd: '. ',
   tagline: "The bridge club's system and tables",
-  language: 'Language 介面語言',
+  language: 'Language',
   searchLabel: 'Search conventions, tags or calls',
   searchPlaceholder: 'A convention or a call, e.g. 2♦',
   searchEmpty: 'Nothing matches',
@@ -351,6 +368,22 @@ const en: Widen<typeof zh> = {
   loading: 'Loading…',
   networkError: 'Cannot reach the server; check your connection and try again',
   serverError: (status: number) => `The server answered ${status}`,
+  httpError: (status: number) =>
+    status === 401
+      ? 'Please sign in first.'
+      : status === 403
+        ? 'You do not have permission to do that.'
+        : status === 404
+          ? 'Not found; it may have been deleted.'
+          : status === 409
+            ? 'Someone changed this just now; reload and try again.'
+            : status === 413
+              ? 'The file or text is too large.'
+              : status === 429
+                ? 'Too many requests; please try again later.'
+                : status >= 500
+                  ? `Server error (${status}); please try again later.`
+                  : `The server did not accept this request (${status}).`,
   save: 'Save',
   saved: 'Saved',
   cancel: 'Cancel',

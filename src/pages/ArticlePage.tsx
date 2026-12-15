@@ -16,6 +16,7 @@ import { useAuth } from '../state/AuthContext.tsx'
 import { ArticleFilesContext } from '../state/ArticleFilesContext.tsx'
 import type { Article } from '../types/article.ts'
 import { PageBar } from './HandbookShell.tsx'
+import { localizeSeries } from '../lib/seriesStrings.ts'
 
 const s = libraryStrings
 
@@ -49,7 +50,7 @@ export function ArticlePage() {
         const checked = onlineArticle(entry)
         if ('problem' in checked) return setState({ status: 'broken', problem: checked.problem })
         if (!checked.article) return setState({ status: 'missing' })
-        const series = resolveSeries(list?.series.series).find((x) => x.id === checked.article!.series)
+        const series = resolveSeries(list?.series.series).map(localizeSeries).find((x) => x.id === checked.article!.series)
         setState({ status: 'ready', article: checked.article, files, seriesLabel: series?.label })
       })
       .catch((error) =>
