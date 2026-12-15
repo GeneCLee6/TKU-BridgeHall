@@ -5,8 +5,8 @@
  *
  * The language is fixed for a page load: it is worked out once, before any page renders, from
  * `?lang=en` / `?lang=zh-TW` in the address (saved as the reader's choice), else the saved choice,
- * else the browser's language (any zh-* reads Chinese, anything else English). Switching language
- * saves the choice and reloads the page (`switchLang`), so module-level copy never goes stale.
+ * else the browser's language (any zh-* reads Chinese, anything else English). The header's EN / 中
+ * links reload the page with ?lang=, so module-level copy never goes stale.
  */
 export const LANGS = ['zh-TW', 'en'] as const
 export type Lang = (typeof LANGS)[number]
@@ -90,17 +90,6 @@ function detect(): Lang {
 
 /** The language of this page load */
 export const lang: Lang = detect()
-
-/** Saves the reader's choice and reloads the page in it (dropping a ?lang= that would win again) */
-export function switchLang(next: Lang) {
-  const w = browser()
-  if (!w) return
-  const url = new URL(w.location.href)
-  // Without storage the address carries the choice instead
-  if (save(next)) url.searchParams.delete(LANG_PARAM)
-  else url.searchParams.set(LANG_PARAM, next)
-  w.location.replace(url.toString())
-}
 
 /**
  * The English dictionary's type: the Chinese one's shape with every literal widened, so `as const`

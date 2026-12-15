@@ -180,12 +180,8 @@ describe('header v2 and 閱讀設定', () => {
       await findTrigger(/^測試特約甲（虛構）/)
       const header = within(screen.getByRole('banner'))
       expect(header.queryByText('社團預設')).toBeNull()
-      // Only the EN / 中 switch and the account menu (the member's avatar; the name is hidden on a phone)
-      expect(header.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual([
-        'EN',
-        '中',
-        'reader 的帳號選單',
-      ])
+      // Only the account menu (the member's avatar; the name is hidden on a phone)
+      expect(header.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['reader 的帳號選單'])
       // The page's own 閱讀設定 button gives way to the toolbar's
       expect(within(screen.getByRole('main')).queryByRole('button', { name: '閱讀設定' })).toBeNull()
 
