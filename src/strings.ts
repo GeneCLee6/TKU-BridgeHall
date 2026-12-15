@@ -13,8 +13,6 @@ const zh = {
   tagline: '橋藝社的制度與牌局',
   /** The header's EN / 中 switch (lib/i18n.ts) */
   language: '介面語言 Language',
-  /** Under the login page's title, English only: what the site is, for a first-time visitor */
-  about: '',
   searchLabel: '搜尋特約、標籤或叫品',
   searchPlaceholder: '特約名稱或叫品，如 2♦',
   searchEmpty: '找不到符合的內容',
@@ -135,7 +133,11 @@ const zh = {
     login: '登入',
     register: '註冊',
     reset: '重設密碼',
-    intro: '閱讀橋譜不需要登入。社員登入後，管理員開了權限就能線上編輯或匯入檔案。',
+    /** Under the login page's title: one line on what the site is; 這是什麼？ opens `aboutSite` */
+    subtitle: '淡江橋藝社的社員手冊',
+    whatIsThis: '這是什麼？',
+    aboutSite:
+      '淡江橋館是淡江大學橋藝社的線上社員手冊：社團的叫牌制度與特約、文章、練習與討論區。社員登入後閱讀；有權限的幹部也能線上編輯或匯入檔案。',
     resetIntro: '輸入帳號和社團邀請碼送出申請；管理員確認是你本人、核准後，會當面或私訊給你一組重設代碼。管理員帳號不能用這個方式，請用 Email 重設或請其他管理員重設。',
     // 忘記密碼 (TKU-BridgeTable e1-t36): ask the admins, then enter the code they hand over
     resetRequestButton: '送出申請',
@@ -154,7 +156,7 @@ const zh = {
     haveEmail: '驗證過 Email？',
     resetByEmail: '用 Email 重設',
     byAdmin: '請管理員核准',
-    shared: '淡江橋館和淡江橋牌桌用同一組帳號，在哪一邊申請都可以。',
+    shared: '淡江橋館與淡江橋牌桌共用一組帳號。',
     username: '帳號',
     usernameHint: (min: number, max: number) => `${min}–${max} 個字，中英文、數字與 _ . -`,
     password: '密碼',
@@ -273,8 +275,6 @@ const en: Widen<typeof zh> = {
   sentenceEnd: '. ',
   tagline: "The bridge club's system and tables",
   language: 'Language 介面語言',
-  about:
-    'TKU BridgeHall is the members-only online handbook of the Tamkang University Bridge Club (Taiwan): our bidding system and conventions, articles, practice and forum.',
   searchLabel: 'Search conventions, tags or calls',
   searchPlaceholder: 'A convention or a call, e.g. 2♦',
   searchEmpty: 'Nothing matches',
@@ -384,7 +384,10 @@ const en: Widen<typeof zh> = {
     login: 'Sign in',
     register: 'Register',
     reset: 'Reset password',
-    intro: 'Members sign in to read the handbook. Officers with permission can also edit it online or import files.',
+    subtitle: "The TKU Bridge Club's members' handbook",
+    whatIsThis: 'What is this?',
+    aboutSite:
+      'TKU BridgeHall is the members-only online handbook of the Tamkang University Bridge Club (Taiwan): our bidding system and conventions, articles, practice and a forum. Officers with permission can also edit it online or import files.',
     resetIntro: "Enter your username and the club's invite code to send a request. Once an admin confirms it is you and approves, they will give you a reset code in person or by message. Admin accounts cannot use this; reset by email or ask another admin.",
     resetRequestButton: 'Send request',
     resetRequested: 'Request sent. Once an admin approves it they will give you a reset code in person or by message; then press “Enter reset code” below.',
@@ -401,7 +404,7 @@ const en: Widen<typeof zh> = {
     haveEmail: 'Verified your email?',
     resetByEmail: 'Reset by email',
     byAdmin: 'Ask an admin',
-    shared: 'TKU BridgeHall and TKU BridgeTable share one account; you can register on either.',
+    shared: 'One account for TKU BridgeHall and TKU BridgeTable.',
     username: 'Username',
     usernameHint: (min: number, max: number) => `${min}–${max} characters: letters (including Chinese), digits and _ . -`,
     password: 'Password',

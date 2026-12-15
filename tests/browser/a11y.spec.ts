@@ -176,7 +176,12 @@ test.describe('English', () => {
       await page.goto('/login?lang=en')
       await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await expect(page.getByText("The TKU Bridge Club's members' handbook")).toBeVisible()
+      // The longer note on what the site is stays folded under 'What is this?' until asked for
+      await page.getByText('What is this?').click()
       await expect(page.getByText(/members-only online handbook of the Tamkang University Bridge Club/)).toBeVisible()
+      // Nothing Chinese in the English page apart from the switch's 中, which names the other language
+      expect((await page.locator('main').innerText()).match(/[\u4e00-\u9fff]/)).toBeNull()
       await expect(page.getByRole('banner')).not.toContainText('淡江橋館')
       await audit(page)
     })
