@@ -6,7 +6,7 @@ import { localized, type Widen } from './lib/i18n.ts'
  */
 const accountStringsZh = {
   avatar: '頭像',
-  avatarHint: '兩站共用，Overtrick 的名牌也會顯示。JPG、PNG 或 WebP；裁成正方形後上傳。',
+  avatarHint: '兩站共用，淡江橋牌桌的名牌也會顯示。JPG、PNG 或 WebP；裁成正方形後上傳。',
   avatarChoose: '選擇圖片…',
   avatarRemove: '改回預設頭像',
   avatarRemoveConfirm: '確定改回預設頭像？目前的照片會刪掉。',
@@ -23,7 +23,7 @@ const accountStringsZh = {
 
   // 我的帳號 › 個人檔案 (e11-t04)
   profile: '個人檔案',
-  profileHint: '兩站共用：Overtrick 的名牌、社員分頁和你的檔案頁都會顯示。每一項都可以留空。',
+  profileHint: '兩站共用：淡江橋牌桌的名牌、社員分頁和你的檔案頁都會顯示。每一項都可以留空。',
   displayName: '顯示名稱',
   displayNameHint: (max: number) => `社團怎麼稱呼你，例如真名；登入仍用帳號名稱。最多 ${max} 字`,
   level: '自評程度',
@@ -38,7 +38,7 @@ const accountStringsZh = {
 
   // 我的帳號 › 通知 (F4 靜音)
   notices: '通知',
-  noticesHint: '通知在 Overtrick 的鈴鐺裡。',
+  noticesHint: '通知在淡江橋牌桌的鈴鐺裡。',
   muteAdopted: '不接收採用特約的發布通知',
   muteAdoptedHint:
     '你的隊伍或搭檔制度集採用的特約發布新版本時，預設會通知你。勾選後不再收到這一類；你關注的特約、你送審的特約、改到你們覆寫段落的通知與建議統一照常。',
@@ -64,7 +64,7 @@ const accountStringsZh = {
 
 const accountStringsEn: Widen<typeof accountStringsZh> = {
   avatar: 'Avatar',
-  avatarHint: 'Shared by both sites; your Overtrick name tag shows it too. JPG, PNG or WebP, cropped to a square before upload.',
+  avatarHint: 'Shared by both sites; your TKU BridgeTable name tag shows it too. JPG, PNG or WebP, cropped to a square before upload.',
   avatarChoose: 'Choose a picture…',
   avatarRemove: 'Use the default avatar',
   avatarRemoveConfirm: 'Go back to the default avatar? Your current photo will be deleted.',
@@ -80,7 +80,7 @@ const accountStringsEn: Widen<typeof accountStringsZh> = {
   saving: 'Saving…',
 
   profile: 'Profile',
-  profileHint: 'Shared by both sites: shown on your Overtrick name tag, the members tab and your profile page. Every field is optional.',
+  profileHint: 'Shared by both sites: shown on your TKU BridgeTable name tag, the members tab and your profile page. Every field is optional.',
   displayName: 'Display name',
   displayNameHint: (max: number) => `What the club calls you, e.g. your real name; you still sign in with your username. Up to ${max} characters`,
   level: 'Self-assessed level',
@@ -94,7 +94,7 @@ const accountStringsEn: Widen<typeof accountStringsZh> = {
   myPage: 'See my profile page',
 
   notices: 'Notifications',
-  noticesHint: 'Notifications are under the bell on Overtrick.',
+  noticesHint: 'Notifications are under the bell on TKU BridgeTable.',
   muteAdopted: 'No notifications when adopted conventions are published',
   muteAdoptedHint:
     "By default you are told when a convention adopted by your team's or partnership's system profile publishes a new version. Tick this to stop those; notices about conventions you follow, ones you sent for review, changes to sections you override, and suggestions still come as usual.",

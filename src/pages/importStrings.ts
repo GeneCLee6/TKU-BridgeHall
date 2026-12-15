@@ -23,7 +23,7 @@ const importStringsZh = {
   progress: (chars: number, sections: number, seconds: number) =>
     `已收到 ${chars.toLocaleString()} 個字元，約 ${sections} 個段落，經過 ${seconds} 秒`,
   slowHint: '長的文件要幾分鐘，請先不要關閉這個頁面。',
-  notReady: '還沒有設定 AI 匯入：請管理員在 Overtrick 設定 ANTHROPIC_API_KEY（見 DEPLOY.md）。',
+  notReady: '還沒有設定 AI 匯入：請管理員在淡江橋牌桌設定 ANTHROPIC_API_KEY（見 DEPLOY.md）。',
   tooLong: 'AI 的回覆超過長度上限，請把文件拆成幾份再匯入。',
   refused: 'AI 拒絕處理這份文件。',
   badReply: 'AI 的回覆格式不完整，請再試一次。',
@@ -62,7 +62,7 @@ const importStringsEn: Widen<typeof importStringsZh> = {
   progress: (chars: number, sections: number, seconds: number) =>
     `${chars.toLocaleString('en')} characters received, about ${sections} sections, ${seconds} s`,
   slowHint: 'Long documents take a few minutes; keep this page open.',
-  notReady: 'AI import is not set up: an admin needs to set ANTHROPIC_API_KEY on Overtrick (see DEPLOY.md).',
+  notReady: 'AI import is not set up: an admin needs to set ANTHROPIC_API_KEY on TKU BridgeTable (see DEPLOY.md).',
   tooLong: "The AI's reply hit the length limit; split the document and import the parts.",
   refused: 'The AI declined to process this document.',
   badReply: "The AI's reply was incomplete; please try again.",

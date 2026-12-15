@@ -11,7 +11,7 @@ const tableReportZh = {
   title: '牌桌整合',
   adminLink: '牌桌整合：橋館與牌桌機器人的差異報告',
   intro:
-    'Overtrick 的機器人（TKB）用淡江制度時，叫品說明會附上這裡同步過去的橋館原文；叫牌仍照牌桌已驗證的規則。這一頁把制度集的叫品表轉成規則，列出和牌桌規則不一致、牌桌沒有規則與轉不出來的叫品。轉換只抽原文明寫的點力、張數、牌型、迫叫與特約名，不補、不改。',
+    '淡江橋牌桌的機器人（TKB）用淡江制度時，叫品說明會附上這裡同步過去的橋館原文；叫牌仍照牌桌已驗證的規則。這一頁把制度集的叫品表轉成規則，列出和牌桌規則不一致、牌桌沒有規則與轉不出來的叫品。轉換只抽原文明寫的點力、張數、牌型、迫叫與特約名，不補、不改。',
   profile: '制度集',
   tableFollows: (name: string) =>
     `牌桌機器人目前跟著「${name}」的橋館文字（牌桌的 SYSTEM_PROFILE_ID 設定）。`,
@@ -108,7 +108,7 @@ const tableReportEn: Widen<typeof tableReportZh> = {
   title: 'Table integration',
   adminLink: 'Table integration: differences between BridgeHall and the table robot',
   intro:
-    "When Overtrick's robot (TKB) plays the TKU system, its call explanations quote the BridgeHall text synced from here; it still bids by the table's verified rules. This page turns a profile's response tables into rules and lists calls that disagree with the table's rules, calls the table has no rule for, and calls that could not be converted. Conversion only takes the HCP, lengths, shape, forcing and convention names written in the original; it adds and changes nothing.",
+    "When TKU BridgeTable's robot (TKB) plays the TKU system, its call explanations quote the BridgeHall text synced from here; it still bids by the table's verified rules. This page turns a profile's response tables into rules and lists calls that disagree with the table's rules, calls the table has no rule for, and calls that could not be converted. Conversion only takes the HCP, lengths, shape, forcing and convention names written in the original; it adds and changes nothing.",
   profile: 'System profile',
   tableFollows: (name: string) =>
     `The table robot currently follows the BridgeHall text of “${name}” (the table's SYSTEM_PROFILE_ID setting).`,

@@ -98,10 +98,10 @@ const forumStringsZh = {
   refLoading: '載入特約中…',
   record: (id: string) => `牌桌紀錄 ${id}`,
   // 牌桌紀錄引用 (e11-t20)
-  recordInput: 'Overtrick 紀錄的網址或代號',
-  recordHint: '在 Overtrick 的「紀錄」打開那副牌，複製網址貼到這裡。',
-  recordBad: '看不出是哪一筆紀錄：請貼 Overtrick 紀錄頁的網址（…/history/…）。',
-  recordOpen: '到 Overtrick 看這副牌',
+  recordInput: '淡江橋牌桌紀錄的網址或代號',
+  recordHint: '在淡江橋牌桌的「紀錄」打開那副牌，複製網址貼到這裡。',
+  recordBad: '看不出是哪一筆紀錄：請貼淡江橋牌桌紀錄頁的網址（…/history/…）。',
+  recordOpen: '到淡江橋牌桌看這副牌',
 
   // 反應
   reactions: '反應',
@@ -341,10 +341,10 @@ const forumStringsEn: Widen<typeof forumStringsZh> = {
   refMissing: (slug: string) => `Convention “${slug}” not found`,
   refLoading: 'Loading convention…',
   record: (id: string) => `Table record ${id}`,
-  recordInput: 'Overtrick record URL or ID',
-  recordHint: 'Open the board in Records on Overtrick, copy the address and paste it here.',
-  recordBad: 'Cannot tell which record this is: paste the address of an Overtrick record page (…/history/…).',
-  recordOpen: 'See this board on Overtrick',
+  recordInput: 'TKU BridgeTable record URL or ID',
+  recordHint: 'Open the board in Records on TKU BridgeTable, copy the address and paste it here.',
+  recordBad: 'Cannot tell which record this is: paste the address of a TKU BridgeTable record page (…/history/…).',
+  recordOpen: 'See this board on TKU BridgeTable',
 
   reactions: 'Reactions',
   reactionNames: { '👍': 'Like', '♠': 'Spade', '♥': 'Heart', '♦': 'Diamond', '♣': 'Club' },

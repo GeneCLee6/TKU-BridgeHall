@@ -132,7 +132,7 @@ const practiceStringsZh = {
     madeOthers: '自動產生的其他選項',
     bankTitle: '匯出給牌桌題庫',
     bankIntro: (profile: string) =>
-      `把「${profile}」的叫品題（含修正與手動出的題）存成 Overtrick 叫牌題庫的檔案（tests/bidding-quiz/book.json），讓機器人每次改版都答一遍。只匯出叫牌過程讀得出來的題；原文沒寫身價，一律匯出為無身價；全部標為待審核，由幹部在牌桌題庫確認。`,
+      `把「${profile}」的叫品題（含修正與手動出的題）存成淡江橋牌桌叫牌題庫的檔案（tests/bidding-quiz/book.json），讓機器人每次改版都答一遍。只匯出叫牌過程讀得出來的題；原文沒寫身價，一律匯出為無身價；全部標為待審核，由幹部在牌桌題庫確認。`,
     bankCount: (n: number, left: number) => `可以匯出 ${n} 題${left ? `；${left} 題叫品題不能匯出：` : '。'}`,
     bankDownload: '下載題庫檔（JSON）',
     bankReasons: {
@@ -305,7 +305,7 @@ const practiceStringsEn: Widen<typeof practiceStringsZh> = {
     madeOthers: 'Other choices made automatically',
     bankTitle: "Export to the table's question bank",
     bankIntro: (profile: string) =>
-      `Saves the call questions of “${profile}” (with fixes and hand-written ones) as a file for Overtrick's bidding question bank (tests/bidding-quiz/book.json), so the robot answers them on every release. Only questions whose auction can be read are exported; vulnerability is not in the original, so all are exported as none vulnerable; all are marked for review, for officers to confirm in the table's bank.`,
+      `Saves the call questions of “${profile}” (with fixes and hand-written ones) as a file for TKU BridgeTable's bidding question bank (tests/bidding-quiz/book.json), so the robot answers them on every release. Only questions whose auction can be read are exported; vulnerability is not in the original, so all are exported as none vulnerable; all are marked for review, for officers to confirm in the table's bank.`,
     bankCount: (n: number, left: number) => `${n} can be exported${left ? `; ${left} call ${left === 1 ? 'question' : 'questions'} cannot:` : '.'}`,
     bankDownload: 'Download the question bank file (JSON)',
     bankReasons: {

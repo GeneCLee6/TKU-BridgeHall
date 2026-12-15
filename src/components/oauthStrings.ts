@@ -24,11 +24,11 @@ const oauthStringsZh = {
     googleOff: '社團還沒有開放 Google 登入。',
     googleFailed: 'Google 登入沒有完成，請再試一次。',
     googleNotLinked:
-      '這個 Google 帳號還沒有綁定社團帳號：請用帳號密碼登入，到 Overtrick 的「我的帳號」綁定 Google；新社員請先申請加入。',
+      '這個 Google 帳號還沒有綁定社團帳號：請用帳號密碼登入，到淡江橋牌桌的「我的帳號」綁定 Google；新社員請先申請加入。',
     googleTaken: '這個 Google 帳號已經綁定在另一個社團帳號。',
     lineOff: '社團還沒有開放 LINE 登入。',
     lineFailed: 'LINE 登入沒有完成，請再試一次。',
-    lineNotLinked: '這個 LINE 帳號還沒有綁定社團帳號：請用帳號密碼登入，到 Overtrick 的「我的帳號」綁定 LINE；新社員請先申請加入。',
+    lineNotLinked: '這個 LINE 帳號還沒有綁定社團帳號：請用帳號密碼登入，到淡江橋牌桌的「我的帳號」綁定 LINE；新社員請先申請加入。',
     lineTaken: '這個 LINE 帳號已經綁定在另一個社團帳號。',
     awaitingApproval: '你的申請還在等管理員核准。',
     slowDown: '太頻繁了，請稍後再試。',
@@ -53,12 +53,12 @@ const oauthStringsEn: Widen<typeof oauthStringsZh> = {
     googleOff: 'The club has not turned on Google sign-in yet.',
     googleFailed: 'Google sign-in did not finish; please try again.',
     googleNotLinked:
-      'This Google account is not linked to a club account: sign in with your username and password and link Google in My account on Overtrick. New members, please apply to join first.',
+      'This Google account is not linked to a club account: sign in with your username and password and link Google in My account on TKU BridgeTable. New members, please apply to join first.',
     googleTaken: 'This Google account is already linked to another club account.',
     lineOff: 'The club has not turned on LINE sign-in yet.',
     lineFailed: 'LINE sign-in did not finish; please try again.',
     lineNotLinked:
-      'This LINE account is not linked to a club account: sign in with your username and password and link LINE in My account on Overtrick. New members, please apply to join first.',
+      'This LINE account is not linked to a club account: sign in with your username and password and link LINE in My account on TKU BridgeTable. New members, please apply to join first.',
     lineTaken: 'This LINE account is already linked to another club account.',
     awaitingApproval: 'Your application is still waiting for an admin to approve it.',
     slowDown: 'Too many attempts; please try again later.',
