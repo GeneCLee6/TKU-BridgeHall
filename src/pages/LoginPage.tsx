@@ -67,7 +67,8 @@ export function LoginPage() {
   const emailing = mode === 'emailReset'
   const title =
     mode === 'register' ? t.register : resetting ? t.reset : withCode ? t.enterResetCode : emailing ? t.emailResetTitle : t.login
-  const intro = resetting ? t.resetIntro : withCode ? t.resetCodeIntro : emailing ? t.emailResetIntro : t.intro
+  /** Signing in and registering get one line on what the site is; the reset steps explain themselves */
+  const intro = resetting ? t.resetIntro : withCode ? t.resetCodeIntro : emailing ? t.emailResetIntro : undefined
   const submitLabel = resetting ? t.resetRequestButton : emailing ? t.sendLink : title
   /** Asking for a reset types no password; signing in, registering and the reset code do */
   const needsPassword = !resetting && !emailing
@@ -124,10 +125,19 @@ export function LoginPage() {
     <Frame title={title}>
       <Box>
         <Brand>
-          <LogoMark size={56} />
+          <LogoMark size={48} />
           <h1>{title}</h1>
-          {strings.about && <About>{strings.about}</About>}
-          <Muted>{intro}</Muted>
+          {intro ? (
+            <Muted>{intro}</Muted>
+          ) : (
+            <>
+              <Subtitle>{t.subtitle}</Subtitle>
+              <WhatIs>
+                <summary>{t.whatIsThis}</summary>
+                <p>{t.aboutSite}</p>
+              </WhatIs>
+            </>
+          )}
         </Brand>
         {oauthCode ? (
           <OAuthCodeStep provider={oauthCode} onCancel={() => setParams(params.get('next') ? { next: params.get('next')! } : {}, { replace: true })} />
@@ -323,10 +333,33 @@ const Footnote = styled(Muted)`
   font-size: 0.8125rem;
 `
 
-/** What the site is, for a visitor who arrives here first (English only, strings.about) */
-const About = styled.p`
-  margin: 0;
+const Subtitle = styled(Muted)`
   font-size: 0.9375rem;
-  line-height: 1.5;
-  color: ${({ theme }) => theme.colors.text};
+`
+
+/** 這是什麼？: what the site is, folded away so the card stays short for a first-time visitor */
+const WhatIs = styled.details`
+  font-size: 0.8125rem;
+  color: ${({ theme }) => theme.colors.textMuted};
+
+  & > summary {
+    display: inline-block;
+    color: ${({ theme }) => theme.colors.primary};
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  & > summary::-webkit-details-marker {
+    display: none;
+  }
+  & > summary:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.focus};
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  & > p {
+    margin: ${({ theme }) => theme.space(2)} 0 0;
+    line-height: 1.6;
+    text-align: left;
+  }
 `
