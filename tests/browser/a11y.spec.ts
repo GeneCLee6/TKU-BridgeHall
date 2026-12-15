@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { DESKTOP, open, PHONE, styles } from './fixtures.ts'
+import { DESKTOP, open, PHONE, serve, styles } from './fixtures.ts'
 
 /**
  * Accessibility regression (e9-t13, AC-9.7). axe (WCAG 2.1 A and AA, colour contrast included) on
@@ -158,5 +158,50 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Escape')
     await expect(catalogue).toHaveAttribute('aria-expanded', 'false')
     await expect(catalogue).toBeFocused()
+  })
+})
+
+/**
+ * The English interface (2026-12-14, lib/i18n.ts): ?lang=en switches it whatever the browser's
+ * language; the login page is what a first-time visitor sees, so it is audited signed out too.
+ */
+test.describe('English', () => {
+  for (const [sizeName, size] of [
+    ['desktop', DESKTOP],
+    ['phone', PHONE],
+  ] as const) {
+    test(`login · ${sizeName}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await serve(page, true)
+      await page.goto('/login?lang=en')
+      await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await expect(page.getByText(/members-only online handbook of the Tamkang University Bridge Club/)).toBeVisible()
+      await expect(page.getByRole('banner')).not.toContainText('淡江橋館')
+      await audit(page)
+    })
+
+    test(`home · ${sizeName}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await serve(page, false)
+      await page.goto('/?lang=en')
+      await expect(page.getByText('First time here? Start with this')).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await audit(page)
+    })
+  }
+
+  test('the EN / 中 switch keeps the choice', async ({ page }) => {
+    await page.setViewportSize(DESKTOP)
+    await serve(page, true)
+    await page.goto('/login')
+    await expect(page.getByRole('heading', { level: 1, name: '登入' })).toBeVisible()
+    await page.getByRole('link', { name: 'EN', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+    // Saved: without ?lang= the page stays in English
+    await page.goto('/login')
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+    await page.getByRole('link', { name: '中', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: '登入' })).toBeVisible()
   })
 })

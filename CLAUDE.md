@@ -22,7 +22,7 @@
 1. **內容正確性第一。** 特約內容逐字轉錄自社團的 Word 檔。不得依一般橋牌知識補充、刪減或修正叫品意義、點力範圍或例子。有疑義時保留原文、加 `pending`（網站顯示「待確認」），並更新 private 內容 repo 的 `PENDING.md`。
 2. **原始 Word 檔與轉檔輸出不得 commit。**（`.gitignore` 已排除 `*.doc`、`*.docx`、`*.htm`、`tmp/`。）原檔只存在本機 `C:淡江橋藝社制度原檔`；repo 是公開的（2026-10-29 曾改 private，2026-10-30 使用者改回公開），舊歷史裡的 .doc 已清掉，仍不要再放回來。**特約原文也不得 commit 到這個公開 repo**（2026-10-30）：22 個內建特約在 private repo `GeneCLee6/TKU-BridgeHall-content`，clone 到 gitignore 的 `src/content-private/`（CONTENT_GUIDE.md §0）；測試、文件、截圖都用 `tests/fixtures/` 的虛構特約，不要引用真的原文（private repo 的 `tests/leaks.test.ts` 會擋）。
 3. **特約內容不進網站的靜態檔**（L0，2026-10-29）：內建特約存在淡江牌桌的 Worker，只給登入的社員；`npm run budget` 擋 `dist/` 裡的特約文字。新增特約：幹部用線上編輯器或 AI 匯入（成為線上版本）；要加成內建特約，在 private 內容 repo（`src/content-private/`）新增 `conventions/<slug>.ts`（檔名＝slug）、在它的 `index.ts` 登記、在那個 repo 開 PR，再在這裡 `npm run seed-builtin`（預演）→ `-- --apply`（寫入並逐字比對）。不改元件。網站程式不要 import `src/content-private/*`（只給測試與腳本用，腳本經 `scripts/content-source.ts` 讀，見 ARCHITECTURE.md §4）；牌桌 repo 是公開的，內容也不放那裡。
-4. **顏色只來自 `styles/tokens.ts`**，介面文字只來自 `strings.ts`。
+4. **顏色只來自 `styles/tokens.ts`**，介面文字只來自 `strings.ts`（與各頁的 `*Strings.ts`）。**介面有繁中與 English**（2026-12-15，`src/lib/i18n.ts`）：每個字串模組有 `…Zh` 與 `…En` 兩份，用 `localized()` 匯出，新字串兩種都要寫；元件裡接字的標點用 `punct`（中文全形、英文半形加空白）。特約與文章內容不翻譯。
 5. **牌桌是真相、線上版本優先**：改了 private repo 的 `.ts` 檔要 `npm run seed-builtin -- --apply` 才會上線；網站上改過的特約，連 seed 之後也不會顯示（線上版本蓋過內建，ARCHITECTURE.md §4.1）。改內容前先確認那個特約沒有線上版本，或在編輯器還原為內建版本。線上的內容每天由 workflow「Content backup」匯出到 private 內容 repo 的 `content-backup` 分支（`npm run export-content`，CONTENT_GUIDE.md §6.5）；匯出的檔案不要 commit 到這個公開 repo。
 6. **只用於樣式的 prop 加 `$` 前綴。**
 7. **不要直接推送到 `main`，也不要 force-push。** 功能走分支＋PR。合併一律用 `gh pr merge <號> --squash --delete-branch`，遠端與本地分支一起刪；分支在 worktree 裡的話先 `git worktree remove` 再刪分支。GitHub 已開「合併後自動刪除分支」，但關掉不合併的 PR 不會自動刪，要手動 `git push origin --delete <分支>`。
@@ -34,7 +34,7 @@
 
 - **Radix Accordion 的 `forceMount` 不會隱藏關閉的內容。** 關閉時的隱藏靠 `GlobalStyle` 的 `[data-accordion-content][data-state='closed']`；列印樣式再全部顯示。新增收合元件時記得加 `data-accordion-content`。
 - **測試用 `getByRole('button', { name })` 找觸發器時，用 `^` 錨定開頭**，否則會同時配到「複製連結：…」按鈕。
-- **花色在無障礙名稱中是中文**（`Suit` 的 `aria-label`），例如「開叫1♠時」的名稱是「開叫1黑桃時」。
+- **花色在無障礙名稱中是中文**（`Suit` 的 `aria-label`），例如「開叫1♠時」的名稱是「開叫1黑桃時」。英文介面是 spades 等（`lib/calls.ts`）；元件測試固定中文（`tests/lang.ts`）。
 - **效能預算在 CI 擋**（`npm run budget`，`scripts/check-budget.mjs`）：首頁 JS gzip ≤ 150 kB（2026-10-30 約 126 kB；字串放各頁自己的 `*Strings.ts`，不要再塞進 `strings.ts`）、`dist/` 不得含任何特約文字。新功能的大頁面或函式庫用 `React.lazy`／動態 `import()`。
 - **「待確認」數量寫在測試裡**：真特約的在 private repo 的 `tests/content/conventions.test.ts`，虛構特約的在這裡的同名檔；新增或解決時要同步更新。
 - **`/api/rag` 不是牌桌的**：它是這個網站的 Vercel function（`api/rag.ts`，問手冊，ARCHITECTURE.md §4.11），其他 `/api/*` 才轉給牌桌。`api/_rag/` 不能 import `src/lib/api.ts`（瀏覽器程式，node 專案的型別檢查會失敗）；`@anthropic-ai/sdk` 不要 import 進 `src/`。

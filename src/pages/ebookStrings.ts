@@ -1,10 +1,11 @@
 import type { EbookLicense } from '../lib/ebooks.ts'
+import { localized, type Widen } from '../lib/i18n.ts'
 
 /**
  * Text for the e-book pages (E5 e5-t09～e5-t11, e5-t15). Only those pages import it (lazy), so it
  * stays out of the home page's JavaScript.
  */
-export const ebookStrings = {
+const ebookStringsZh = {
   listTitle: '電子書',
   listIntro: '社團的講義與學長寫的書，直接在站內閱讀。',
   empty: '還沒有電子書。',
@@ -93,3 +94,90 @@ export const ebookStrings = {
     label: (title: string) => `《${title}》閱讀器`,
   },
 }
+
+const ebookStringsEn: Widen<typeof ebookStringsZh> = {
+  listTitle: 'E-books',
+  listIntro: "The club's handouts and books written by senior members, read right here on the site.",
+  empty: 'No e-books yet.',
+  loadFailed: 'The e-books could not be loaded',
+  filesOff: 'File storage for e-books is not set up yet; contact an admin.',
+  byAuthors: (authors: string[]) => authors.join(', '),
+  pagesCount: (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`,
+  year: (y: number) => `${y}`,
+  noCover: 'No cover',
+  back: 'E-books',
+  library: 'Library',
+  read: 'Read',
+  notFound: 'This book was not found.',
+  fileMissing: "This book's file cannot be read now (storage not set up or the file was removed).",
+
+  licenses: {
+    own: 'Written by the club',
+    permitted: 'Reprinted with permission',
+    'members-only': 'Members only',
+  },
+  licenseHints: {
+    own: 'Written by members',
+    permitted: 'With the author’s or publisher’s permission',
+    'members-only': 'An old category; the whole site now needs a sign-in, like the other two',
+  },
+  licenseLabel: 'Licence',
+
+  uploadTitle: 'Upload an e-book',
+  uploadIntro: 'PDF only, up to 50 MB; compress larger files first. No commercial books without permission; officers take down books that break a licence.',
+  fields: {
+    file: 'PDF file',
+    replaceFile: 'Replace the PDF (optional)',
+    title: 'Title',
+    authors: 'Authors (separate several with “、”)',
+    series: 'Series (e.g. declarer play, defence, club lessons)',
+    year: 'Year (optional)',
+    pages: 'Pages (optional)',
+    cover: 'Cover picture (optional)',
+    license: 'Licence',
+    licensePick: 'Choose one',
+  },
+  problems: {
+    title: 'Enter a title',
+    authors: 'Enter the authors',
+    series: 'Enter a series',
+    license: 'Choose a licence',
+    year: 'The year must be between 1900 and 2100',
+    pages: 'Pages must be a positive whole number',
+    file: 'Choose a PDF file',
+    type: 'Only PDFs can be uploaded',
+    size: 'The PDF is over 50 MB; compress it first',
+    coverType: 'The cover must be a JPEG, PNG or WebP picture',
+  },
+  uploading: (percent: number) => `Uploading… ${percent}%`,
+  coverUploading: 'Uploading cover…',
+  saving: 'Saving…',
+  upload: 'Upload',
+  save: 'Save',
+  saved: 'Saved.',
+  uploaded: (title: string) => `Uploaded “${title}”.`,
+  edit: 'Edit details',
+  cancel: 'Cancel',
+  remove: 'Take down and delete',
+  removeConfirm: (title: string) => `Take down “${title}”? The PDF is deleted too and cannot be recovered.`,
+  removed: 'Taken down.',
+
+  usage: (used: string, max: string) => `File storage used: ${used} / ${max}`,
+  usageWarn: 'File storage is over 8 GB, close to the free limit; clean up e-books or pictures no longer needed.',
+
+  reader: {
+    loading: 'Loading PDF…',
+    failed: 'This PDF cannot be opened.',
+    prev: 'Previous page',
+    next: 'Next page',
+    page: 'Page',
+    of: (n: number) => `/ ${n}`,
+    fullscreen: 'Full screen',
+    exitFullscreen: 'Exit full screen',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    label: (title: string) => `Reader for “${title}”`,
+  },
+}
+
+export const ebookStrings = localized('ebookStrings', { 'zh-TW': ebookStringsZh, en: ebookStringsEn })

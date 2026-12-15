@@ -12,6 +12,7 @@ import { formatDateTime } from '../lib/format.ts'
 import { useAuth } from '../state/AuthContext.tsx'
 import { forumStrings as t } from './forumStrings.ts'
 import { commentAnchor, isOfficer, postPath } from './forumText.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** What this page needs of the forum frame's Outlet context (ForumPages.tsx `Forum`) */
 interface ManageContext {
@@ -72,7 +73,7 @@ function ReportsPanel({ members, onRemoved }: { members: readonly ClubMember[]; 
     <Panel aria-labelledby="forum-reports">
       <PanelTitle id="forum-reports">
         {t.reportsTitle}
-        {items && !all && items.length > 0 && `（${items.length}）`}
+        {items && !all && items.length > 0 && `${P.open}${items.length}${P.close}`}
       </PanelTitle>
       <Check>
         <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
@@ -89,7 +90,7 @@ function ReportsPanel({ members, onRemoved }: { members: readonly ClubMember[]; 
             const { report } = item
             const link = item.postId && postPath(item.postId) + (report.target === 'comment' ? `#${commentAnchor(report.targetId)}` : '')
             return (
-              <li key={report.id} aria-label={`${t.reportOn[report.target]}：${item.excerpt ?? t.reportGone}`}>
+              <li key={report.id} aria-label={`${t.reportOn[report.target]}${P.colon}${item.excerpt ?? t.reportGone}`}>
                 <TagList>
                   <Tag label={t.reportStatus[report.status]} />
                   <Tag label={t.reportOn[report.target]} />
@@ -242,7 +243,7 @@ function BoardsPanel({ boards, onSaved }: { boards: readonly Board[]; onSaved: (
             </Fields>
             <Row>
               {isBuiltIn(d.id) && <Small>{t.builtIn}</Small>}
-              <Button type="button" $small $variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`${t.moveUp}：${d.name}`}>
+              <Button type="button" $small $variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`${t.moveUp}${P.colon}${d.name}`}>
                 <ArrowUp size={16} aria-hidden />
               </Button>
               <Button
@@ -251,12 +252,12 @@ function BoardsPanel({ boards, onSaved }: { boards: readonly Board[]; onSaved: (
                 $variant="ghost"
                 disabled={i === drafts.length - 1}
                 onClick={() => move(i, 1)}
-                aria-label={`${t.moveDown}：${d.name}`}
+                aria-label={`${t.moveDown}${P.colon}${d.name}`}
               >
                 <ArrowDown size={16} aria-hidden />
               </Button>
               {!isBuiltIn(d.id) && (
-                <Button type="button" $small $variant="ghost" onClick={() => void remove(d)} aria-label={`${t.deleteBoard}：${d.name}`}>
+                <Button type="button" $small $variant="ghost" onClick={() => void remove(d)} aria-label={`${t.deleteBoard}${P.colon}${d.name}`}>
                   <Trash2 size={16} aria-hidden />
                 </Button>
               )}

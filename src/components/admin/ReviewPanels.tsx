@@ -7,6 +7,7 @@ import { diffText, review as t } from '../../pages/reviewStrings.ts'
 import { DataTable, TableScroll } from '../DataTable.tsx'
 import { ClipboardCheck } from 'lucide-react'
 import { Button, ErrorText, Muted, Panel, PanelTitle } from '../ui.tsx'
+import { punct as P } from '../../lib/i18n.ts'
 
 /** Loads once; `error` is the message when it cannot */
 function useLoaded<T>(load: () => Promise<T>) {
@@ -61,13 +62,13 @@ export function DraftsPanel() {
                 {drafts.map((d) => (
                   <tr key={d.slug}>
                     <td>
-                      <Link to={`/review/${d.slug}`} aria-label={`${t.open}：${d.nameZh}`}>
+                      <Link to={`/review/${d.slug}`} aria-label={`${t.open}${P.colon}${d.nameZh}`}>
                         {d.nameZh}
                       </Link>
                     </td>
-                    <td>{d.status === 'in-review' ? `${t.stateInReview}（${d.reviewRequestedBy ?? d.updatedBy}）` : t.stateDraft}</td>
+                    <td>{d.status === 'in-review' ? `${t.stateInReview}${P.open}${d.reviewRequestedBy ?? d.updatedBy}${P.close}` : t.stateDraft}</td>
                     <td>
-                      {d.updatedBy}・{formatDateTime(d.updatedAt)}
+                      {d.updatedBy}{P.dot}{formatDateTime(d.updatedAt)}
                     </td>
                   </tr>
                 ))}

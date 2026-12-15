@@ -1,8 +1,9 @@
+import { localized, type Widen } from '../lib/i18n.ts'
 /**
  * The words of the compare page /profiles/:id/compare (E1 e1-t15, AC-1.7) and its links elsewhere.
  * Kept out of strings.ts, which is part of the home page's bundle (the JS budget, docs/NEXT.md).
  */
-export const profileCompare = {
+const profileCompareZh = {
   title: '與母制度集比較',
   loading: '正在比較…',
   scope: '層級',
@@ -65,3 +66,64 @@ export const profileCompare = {
     gone: '隊長建議統一的那條覆寫已經不在了（可能已經改回）。',
   },
 }
+
+const profileCompareEn: Widen<typeof profileCompareZh> = {
+  title: 'Compare with parent profile',
+  loading: 'Comparing…',
+  scope: 'Scope',
+  parent: 'Parent profile',
+  handbook: "The club's original (built-in content and online versions)",
+  intro: "Only this profile's own changes are listed; see the parent profile's comparison for changes above it.",
+  linkNote: '“Go to section” opens the handbook with the profile you are currently using.',
+  edit: 'Edit profile',
+  card: 'See convention card',
+  empty: 'This profile is identical to its parent: no conventions dropped and no overrides.',
+
+  problemsTitle: 'Broken overrides and other problems',
+  problemsIntro: 'These items cannot find what they change and have no effect now; fix or delete them in the editor.',
+  problem: {
+    missingProfile: (id: string) => `Profile “${id}” was not found; comparing with the club default instead.`,
+    missingParent: (name: string, parentId: string) =>
+      `The parent “${parentId}” of “${name}” does not exist or cannot be read; using the club default as parent.`,
+    cycle: (name: string, parentId: string) => `The parent “${parentId}” of “${name}” inherits back from it; the chain stops here.`,
+    unknownAdoption: (slug: string) => `An adoption setting points to a convention that does not exist: “${slug}”.`,
+    brokenOverride: { convention: 'Convention no longer exists', section: 'Section no longer exists', row: 'Row no longer exists' },
+    brokenNote: { convention: "The note's convention no longer exists", section: "The note's section no longer exists" },
+  },
+  overrideKind: { row: 'Call meaning changed', section: 'Section rewritten', meta: 'Summary or tags changed' },
+  place: (sectionId: string, block?: number, row?: number) =>
+    `Section ${sectionId}${block === undefined ? '' : ` · block ${block + 1}, row ${(row ?? 0) + 1}`}`,
+
+  adoptionsTitle: 'Adopted and dropped',
+  off: 'Dropped',
+  on: 'Adopted again (dropped by parent)',
+  sameAsParent: '(same as the parent)',
+
+  overridesTitle: 'Overrides',
+  notPlayed: 'This profile does not play this convention, so these overrides have no effect for now.',
+  before: 'Original (parent profile)',
+  after: 'Overridden',
+  goTo: 'Go to section',
+  goToConvention: 'Go to convention',
+  inReplaced: 'This row is in a section this profile rewrote; see the rewritten section above for the original.',
+  noSection: 'The parent profile has no such section.',
+  summary: 'Summary',
+  tags: 'Tags',
+  noTags: '(none)',
+
+  unify: {
+    suggest: 'Suggest unifying',
+    suggestLabel: (place: string) => `Suggest unifying: ${place}`,
+    captainIntro: "You captain this team: press “Suggest unifying” beside an override to ask this partnership to change it back to the team's version.",
+    suggested: 'The partnership has been told.',
+    title: 'Captain suggests unifying',
+    intro: "The captain suggests changing the override below back to the team's version. Changing back deletes this override and saves; other overrides stay.",
+    revert: (parent: string) => `Change back to “${parent}”`,
+    readOnly: 'Only this partnership can change it back.',
+    reverted: 'Changed back: the override was deleted.',
+    revertNote: "Changed back to the team's version as the captain suggested",
+    gone: 'The override the captain suggested unifying is gone (it may have been changed back already).',
+  },
+}
+
+export const profileCompare = localized('profileCompare', { 'zh-TW': profileCompareZh, en: profileCompareEn })

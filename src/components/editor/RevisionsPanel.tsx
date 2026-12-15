@@ -4,8 +4,10 @@ import type { BookRevision } from '../../lib/api.ts'
 import { formatDateTime } from '../../lib/format.ts'
 import { diffText } from '../../pages/reviewStrings.ts'
 import { strings } from '../../strings.ts'
-import { Button, ErrorText, Muted, Row } from '../ui.tsx'
+import { Button, ErrorText, Muted, Row } from '../ui.tsx'
+
 import { editorStrings } from './editorStrings.ts'
+import { punct as P } from '../../lib/i18n.ts'
 
 const t = editorStrings
 
@@ -72,8 +74,8 @@ export function RevisionsPanel({
           {revisions.map((r) => (
             <li key={r.id} aria-current={r.id === highlight ? 'true' : undefined}>
               <div>
-                <strong>{formatDateTime(r.at)}</strong> {r.by}・{t.historyActions[r.action]}
-                {r.version > 0 && `（第 ${r.version} 版）`}
+                <strong>{formatDateTime(r.at)}</strong> {r.by}{P.dot}{t.historyActions[r.action]}
+                {r.version > 0 && t.versionTag(r.version)}
                 {r.note && <Note>{r.note}</Note>}
               </div>
               {r.action === 'save' && (

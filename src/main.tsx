@@ -4,11 +4,13 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App.tsx'
 import { startAnalytics } from './lib/analytics.ts'
+import { applyDocumentLanguage } from './lib/documentLang.ts'
 import { setUpErrorReporting } from './lib/errorReport.ts'
 import { setUpApp } from './lib/pwa.ts'
 import { readStoredPrefs } from './state/PreferencesContext.tsx'
 import { loadStyle } from './styles/tokens.ts'
 
+applyDocumentLanguage()
 setUpErrorReporting()
 startAnalytics()
 setUpApp()

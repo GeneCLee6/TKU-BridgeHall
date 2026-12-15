@@ -1,10 +1,11 @@
 import { PROFILE_LIMITS } from '../lib/api.ts'
+import { localized, type Widen } from '../lib/i18n.ts'
 
 /**
  * The words of the system profile editor /profiles/:id/edit (E1 e1-t14) and its links elsewhere.
  * Kept out of strings.ts, which is part of the home page's bundle (the JS budget, docs/NEXT.md).
  */
-export const profileEdit = {
+const profileEditZh = {
   title: '編輯制度集',
   titleOf: (name: string) => `編輯制度集：${name}`,
   loading: '正在載入制度集…',
@@ -91,3 +92,93 @@ export const profileEdit = {
   name: '名稱',
   actions: '操作',
 } as const
+
+const profileEditEn: Widen<typeof profileEditZh> = {
+  title: 'Edit system profile',
+  titleOf: (name: string) => `Edit system profile: ${name}`,
+  loading: 'Loading system profile…',
+  intro:
+    "A profile records only how it differs from its parent: which conventions it plays, which calls mean something else, which sections are replaced with its own version, and notes for its members. BridgeHall's original text is never changed.",
+  parent: (name: string) => `Parent profile: ${name}`,
+  noParent: "This is the club's profile; every other profile inherits from it.",
+  compare: 'Compare with parent profile',
+  readOnly: 'You can read this profile but not edit it; ask the captain or a club editor to change it.',
+
+  adoptionTitle: 'Conventions played',
+  adoptionIntro: 'With “Follow parent”, a convention is played here whenever the parent plays it.',
+  follow: (on: boolean) => `Follow parent (${on ? 'played' : 'not played'})`,
+  defaultOn: 'Default (played)',
+  on: 'Played',
+  off: 'Not played',
+  otherCategory: 'Other',
+  adoptionCount: (on: number, off: number) => `Set in this profile: ${on} played, ${off} not played.`,
+
+  convention: 'Convention',
+  section: 'Section',
+  row: 'Call',
+  pickConvention: 'Choose a convention…',
+  pickSection: 'Choose a section…',
+  pickRow: 'Choose a call…',
+  noRows: 'This section has no response table.',
+  wholeConvention: 'Whole convention',
+
+  rowTitle: 'Call overrides (change to…)',
+  rowIntro: "Change a call's meaning to this profile's agreement. The original stays, and readers see an “override” mark.",
+  original: 'Original',
+  originalNote: 'Original note',
+  newMeaning: 'Change to',
+  newNote: 'Note (optional)',
+  newNoteHint: 'Defaults to the original note; clear it to show no note.',
+  addRow: 'Add override',
+  updateRow: 'Update override',
+  noRowOverrides: 'No calls overridden yet.',
+  missingRow: '(call not found; the original may have changed)',
+  edit: 'Edit',
+  remove: 'Remove',
+
+  sectionTitle: 'Section replacements (replace with…)',
+  sectionIntro: "Replace a whole section (with its subsections) with this profile's own version. Removing the replacement goes back to the parent's version.",
+  replace: 'Replace with…',
+  editReplacement: 'Edit replacement',
+  done: 'Done',
+  revert: 'Revert',
+  noSectionOverrides: 'No sections replaced yet.',
+  replacedSection: (title: string) => `Replaces “${title}”`,
+
+  notesTitle: 'Notes',
+  notesIntro: "Private notes for this profile's members only, on a convention or a section.",
+  noteText: 'Note',
+  noteCount: (n: number) => `${n} / ${PROFILE_LIMITS.noteMax} characters`,
+  addNote: 'Add note',
+  updateNote: 'Update note',
+  noNotes: 'No notes yet.',
+  noteBy: (by: string, at: string) => `${by} · ${at}`,
+
+  saveTitle: 'Save',
+  saveNote: 'What changed (optional)',
+  save: 'Save profile',
+  saving: 'Saving…',
+  savedVersion: (n: number) => `Saved (version ${n}).`,
+  unsaved: 'There are unsaved changes.',
+  noChanges: 'No changes.',
+  leaveWarning: 'This profile has unsaved changes. Leave anyway?',
+  conflict:
+    "Save failed: someone saved this profile after you loaded it. To avoid overwriting their changes, reload the latest version and make your changes again (reloading drops the unsaved changes here).",
+  reload: 'Reload latest version',
+  problems: {
+    tooManyOverrides: (n: number) => `${n} overrides and replacements, over the limit of ${PROFILE_LIMITS.overridesMax}.`,
+    noteTooLong: (n: number) => `Note ${n} is over ${PROFILE_LIMITS.noteMax} characters.`,
+    emptyNote: (n: number) => `Note ${n} is empty.`,
+    emptyMeaning: (n: number) => `Override ${n} has no new meaning.`,
+    tooLarge: 'The profile is too large; replace fewer sections or write fewer notes.',
+  },
+
+  adminTitle: 'System profiles',
+  adminIntro: 'Club, team and partnership system profiles.',
+  adminEmpty: 'No system profiles yet.',
+  scope: 'Scope',
+  name: 'Name',
+  actions: 'Actions',
+}
+
+export const profileEdit = localized('profileEdit', { 'zh-TW': profileEditZh, en: profileEditEn })

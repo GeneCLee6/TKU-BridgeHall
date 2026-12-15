@@ -2,6 +2,7 @@ import styled from 'styled-components'
 import type { Auction, AuctionCall } from '../types/convention.ts'
 import { strings } from '../strings.ts'
 import { CallLabel } from './Suit.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 /** The handouts write a pass as --- (or --); drawn as a line, the content keeps the text */
 const isDash = (call: string) => /^-{2,}$/.test(call.trim())
@@ -37,7 +38,7 @@ export function AuctionTable({ auction }: { auction: Auction }) {
                   ) : call ? (
                     <CallLabel call={call} />
                   ) : null}
-                  {note && <CallNote>（{note}）</CallNote>}
+                  {note && <CallNote>{P.open}{note}{P.close}</CallNote>}
                 </Cell>
               )
             })}

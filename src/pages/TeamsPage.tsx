@@ -20,6 +20,7 @@ import { strings } from '../strings.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { Badge, MemberChip, Plain, ProfileEntries, Stack } from './TeamBlocks.tsx'
 import { teamStrings as t } from './teamStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** 隊伍 (/teams, e2-t05): every team with its captain and members, the member's own first */
 export function TeamsPage() {
@@ -185,7 +186,7 @@ function Team() {
 
       <Panel aria-labelledby="team-members">
         <PanelTitle id="team-members">
-          {t.members}（{t.count(team.memberIds.length, TEAM_LIMITS.membersMax)}）
+          {t.members}{P.open}{t.count(team.memberIds.length, TEAM_LIMITS.membersMax)}{P.close}
         </PanelTitle>
         <Plain aria-label={t.members}>
           {team.memberIds.map((memberId) => (

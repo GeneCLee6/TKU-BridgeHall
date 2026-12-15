@@ -3,6 +3,7 @@ import { formatCall } from '../lib/calls.ts'
 import { countDiff, inlineDiff, isEmptyDiff, type ConventionDiff, type DiffLine, type DiffPlace } from '../lib/diff.ts'
 import { diffText as t } from '../pages/reviewStrings.ts'
 import { Muted } from './ui.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 /** What a line is, in words */
 function placeLabel(place: DiffPlace): string {
@@ -51,13 +52,13 @@ function Line({ line }: { line: DiffLine }) {
     <Item $op={line.op} style={indent ? { marginLeft: `${indent * 1.25}rem` } : undefined}>
       <Label>
         {placeLabel(line.place)}
-        <span className="visually-hidden">（{line.op === 'added' ? t.opAdded : line.op === 'removed' ? t.opRemoved : t.opChanged}）</span>
+        <span className="visually-hidden">{P.open}{line.op === 'added' ? t.opAdded : line.op === 'removed' ? t.opRemoved : t.opChanged}{P.close}</span>
       </Label>
       {line.op !== 'added' && (
         <Text>
           <Side aria-hidden>－</Side>
           <span>
-            <span className="visually-hidden">{t.before}：</span>
+            <span className="visually-hidden">{t.before}{P.colon}</span>
             {line.op === 'changed' && before && after && line.place.at !== 'section' ? (
               <Marked before={before} after={after} side="before" />
             ) : (
@@ -68,9 +69,9 @@ function Line({ line }: { line: DiffLine }) {
       )}
       {line.op !== 'removed' && (
         <Text>
-          <Side aria-hidden>＋</Side>
+          <Side aria-hidden>{P.plus}</Side>
           <span>
-            <span className="visually-hidden">{t.after}：</span>
+            <span className="visually-hidden">{t.after}{P.colon}</span>
             {line.op === 'changed' && before && after && line.place.at !== 'section' ? (
               <Marked before={before} after={after} side="after" />
             ) : (

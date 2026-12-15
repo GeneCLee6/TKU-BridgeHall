@@ -5,18 +5,20 @@ import { RichText } from '../components/Suit.tsx'
 import { Button, ErrorText, Muted, Notice, PageTitle, Panel, PanelTitle, Row, TextArea } from '../components/ui.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { ASK_LANGS, isAskLang, type AskLang, type RagAnswerResponse, type RagErrorCode, type RagStatus } from '../lib/rag/types.ts'
+import { lang as siteLang } from '../lib/i18n.ts'
 import { askStrings, type AskCopy } from './askStrings.ts'
 import { Frame } from './Frame.tsx'
 
 /** The reader's choice of answer language, on this device */
 const LANG_KEY = 'tku-bridgebook:askLang'
 
+/** The answer language picked on this page before, else the site's interface language (lib/i18n.ts) */
 function storedLang(): AskLang {
   try {
     const value = window.localStorage.getItem(LANG_KEY)
-    return isAskLang(value) ? value : 'zh-TW'
+    return isAskLang(value) ? value : siteLang
   } catch {
-    return 'zh-TW'
+    return siteLang
   }
 }
 

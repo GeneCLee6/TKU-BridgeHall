@@ -1,6 +1,8 @@
+import { intlLocale } from './i18n.ts'
+
 /** 2026/10/23 14:05, in Taiwan's way of writing dates */
 export function formatDateTime(ms: number): string {
-  return new Intl.DateTimeFormat('zh-TW', {
+  return new Intl.DateTimeFormat(intlLocale, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

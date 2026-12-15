@@ -1,10 +1,11 @@
 import type { BookClientError } from '../../lib/api.ts'
+import { localized, type Widen } from '../../lib/i18n.ts'
 
 /**
  * Text of the admin page's 錯誤回報 (e10-t06) and 使用統計 (e10-t07) panels. Only the admin page
  * (lazy) imports it, so it stays out of the home page's JavaScript.
  */
-export const telemetryStrings = {
+const telemetryStringsZh = {
   errorsTitle: '錯誤回報',
   errorsIntro: '讀者的瀏覽器出錯時自動回報，最近 100 筆、最新的在前；同樣的錯誤合併計次。不含帳號，頁面不含網址參數與編號。',
   noErrors: '目前沒有錯誤回報',
@@ -32,6 +33,7 @@ export const telemetryStrings = {
   weekly: '每週',
   visitors: '活躍人數',
   pages: '瀏覽數',
+  weeklyTable: (weekly: string, visitors: string, pages: string) => `${weekly}${visitors}與${pages}（表格）`,
   visitorsHint: '每個瀏覽器每週一個隨機代號，同一人換裝置會算兩次。',
   weekOf: (monday: string) => `${monday.slice(5).replace('-', '/')} 起`,
   week: '週（週一起）',
@@ -48,3 +50,48 @@ export const telemetryStrings = {
     answered ? `${answered} 題，答對 ${correct} 題（${Math.round((correct / answered) * 100)}%）` : '0 題',
   timesCount: (n: number) => `${n} 次`,
 }
+
+const telemetryStringsEn: Widen<typeof telemetryStringsZh> = {
+  errorsTitle: 'Error reports',
+  errorsIntro: "Sent automatically when a reader's browser hits an error: the latest 100, newest first; identical errors are counted together. No accounts; pages without query parameters or IDs.",
+  noErrors: 'No error reports',
+  at: 'Last seen',
+  kind: 'Kind',
+  kinds: { error: 'Script error', rejection: 'Unhandled async error', boundary: 'Page could not render' },
+  message: 'Message',
+  count: 'Count',
+  page: 'Page',
+  version: 'Version',
+  source: 'Location: ',
+  stack: 'Stack trace',
+  clear: 'Clear',
+  confirmClear: 'Clear every error report?',
+  cleared: 'Cleared',
+
+  analyticsTitle: 'Usage statistics',
+  analyticsIntro: 'Anonymous statistics: no accounts, profiles or teams. Readers can turn them off in personal settings; they are off by default when the browser asks not to be tracked.',
+  analyticsOff: "The club has turned off anonymous analytics: readers' browsers no longer collect anything; below are the statistics from before.",
+  clubSwitch: 'Club anonymous analytics on',
+  clubSwitchHint: "Only admins can switch this. BridgeHall and BridgeTable share it: when off, the server drops every new BridgeHall usage event and BridgeTable's statistics stop too; error reports are not affected.",
+  weekly: 'Weekly ',
+  visitors: 'active readers',
+  pages: 'page views',
+  weeklyTable: (weekly: string, visitors: string, pages: string) => `${weekly}${visitors} and ${pages} (table)`,
+  visitorsHint: 'Each browser gets a random ID per week; one person on two devices counts twice.',
+  weekOf: (monday: string) => `From ${monday.slice(8)}/${monday.slice(5, 7)}`,
+  week: 'Week (from Monday)',
+  last28: 'Last 28 days',
+  topConventions: 'Top conventions',
+  views: 'Views',
+  topSearches: 'Top searches',
+  query: 'Search',
+  times: 'Count',
+  none: 'No data yet',
+  profileSwitches: 'Profile switches',
+  quiz: 'Practice answers',
+  quizSummary: (answered: number, correct: number) =>
+    answered ? `${answered} answered, ${correct} correct (${Math.round((correct / answered) * 100)}%)` : '0 answered',
+  timesCount: (n: number) => `${n} ${n === 1 ? 'time' : 'times'}`,
+}
+
+export const telemetryStrings = localized('telemetryStrings', { 'zh-TW': telemetryStringsZh, en: telemetryStringsEn })

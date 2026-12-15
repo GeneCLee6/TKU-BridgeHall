@@ -11,6 +11,7 @@ import { usePreferences } from '../state/PreferencesContext.tsx'
 import { strings } from '../strings.ts'
 import { mobile } from '../styles/tokens.ts'
 import { NotFound, PageBar } from './HandbookShell.tsx'
+import { lang } from '../lib/i18n.ts'
 
 // The blocks beyond the categories load after the page: the home page has a JS budget
 const blocks = () => import('./HomeBlocks.tsx')
@@ -46,10 +47,18 @@ function Entrance({ notFound }: { notFound: boolean }) {
       {notFound && <NotFound role="alert">{strings.notFound}</NotFound>}
       <Intro>
         <h1>
-          {strings.appNameZh} <span lang="en">{strings.appNameEn}</span>
+          {lang === 'en' ? (
+            strings.appNameEn
+          ) : (
+            <>
+              {strings.appNameZh} <span lang="en">{strings.appNameEn}</span>
+            </>
+          )}
         </h1>
         <p>
-          {strings.tagline}。{strings.pages.homeIntro}
+          {strings.tagline}
+          {strings.sentenceEnd}
+          {strings.pages.homeIntro}
         </p>
         <Actions data-print="hide">
           <Button as={Link} to="/book" $small $variant="primary">

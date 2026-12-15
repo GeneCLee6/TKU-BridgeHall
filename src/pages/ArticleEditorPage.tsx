@@ -37,6 +37,7 @@ import { licenses, type Article, type ArticleBlock, type ArticleSeries, type Dea
 import { levels, type Block, type Level } from '../types/convention.ts'
 import { articleEditStrings as t } from './articleEditStrings.ts'
 import { Frame, Gate } from './Frame.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 const s = libraryStrings
 
@@ -379,7 +380,7 @@ function Editor({ slug, initial, loaded, savedNotice }: { slug?: string; initial
           {wip.status === 'in-review'
             ? t.inReview(wip.reviewRequestedBy ?? wip.updatedBy, formatDateTime(wip.reviewRequestedAt ?? wip.updatedAt))
             : t.draftBy(wip.updatedBy, formatDateTime(wip.updatedAt))}
-          {wip.note && `・${wip.note}`}
+          {wip.note && `${P.dot}${wip.note}`}
           {wip.reviewedBy && wip.reviewedAt && wip.reviewNote !== undefined && (
             <>
               <br />
@@ -550,7 +551,7 @@ function Details({
   onChange: (article: Article) => void
 }) {
   // Kept as typed, so a comma at the end does not vanish while typing
-  const [authors, setAuthors] = useState(() => article.authors.join('、'))
+  const [authors, setAuthors] = useState(() => article.authors.join(P.list))
   const known = series.some((x) => x.id === article.series)
   return (
     <Panel aria-labelledby="article-details">
@@ -896,7 +897,7 @@ function History({ slug, onLoad }: { slug: string; onLoad: (article: Article, ve
               <li key={r.id}>
                 <span>
                   {t.historyLine(r.version, r.by, formatDateTime(r.at), t.historyActions[r.action])}
-                  {r.note && `・${r.note}`}
+                  {r.note && `${P.dot}${r.note}`}
                 </span>
                 {r.action === 'save' && (
                   <Button type="button" $small $variant="ghost" onClick={() => void load(r)}>

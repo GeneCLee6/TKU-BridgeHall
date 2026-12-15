@@ -1,10 +1,11 @@
+import { localized, type Widen } from './lib/i18n.ts'
 /**
  * Interface copy that only the lazily loaded reading pages use. It lives apart from strings.ts so
  * the home page's bundle does not carry it (strings.ts is part of every page's first load, and the
  * home page has a JS budget, scripts/check-budget.mjs). Same rule as strings.ts: every word on the
  * screen comes from a strings module, never from a component.
  */
-export const pageStrings = {
+const pageStringsZh = {
   /** The convention page's neighbours (e9-t05) */
   neighbours: '上一個與下一個特約',
   previous: '上一個',
@@ -113,3 +114,101 @@ export const pageStrings = {
     toBook: '全書目錄',
   },
 }
+
+const pageStringsEn: Widen<typeof pageStringsZh> = {
+  neighbours: 'Previous and next convention',
+  previous: 'Previous',
+  next: 'Next',
+  onThisPage: 'On this page',
+  sectionCount: (n: number) => `${n} ${n === 1 ? 'section' : 'sections'}`,
+  practice: 'Practise this convention',
+  follow: {
+    follow: 'Follow this convention',
+    following: 'Following',
+    hint: "Overtrick's notification centre will tell you about new versions",
+    followingHint: 'You will be told about new versions; press again to unfollow',
+  },
+  home: {
+    profileEyebrow: (scope: string) => `Current system profile · ${scope}`,
+    clubName: 'Club default system',
+    signedOutNote: "Sign in to switch to your team's or partnership's system profile.",
+    signIn: 'Sign in',
+    inherits: 'Inherits',
+    adopted: (n: number) => `${n} ${n === 1 ? 'convention' : 'conventions'} adopted`,
+    overrides: (n: number) => `${n} ${n === 1 ? 'override' : 'overrides'}`,
+    notes: (n: number) => `${n} ${n === 1 ? 'note' : 'notes'}`,
+    lastUpdated: (date: string, by: string) => `Last updated ${date}${by ? ` by ${by}` : ''}`,
+    read: 'Read the system',
+    practice: 'Practise bidding',
+    library: 'Library',
+    forum: 'Forum',
+    firstTime: 'First time here? Start with this',
+    lesson: (n: number) => `Lesson ${n}`,
+    wholePath: (name: string, n: number) => `See all ${n} lessons of “${name}”`,
+    categories: 'The handbook',
+    recent: 'Recently updated',
+    recentEdited: 'Edited online',
+    recentAdded: 'Added online',
+    recentBundled: 'Built-in version',
+    recentEmpty: 'No updates yet.',
+  },
+  toolbar: {
+    label: 'Toolbar',
+    catalogue: 'Contents',
+    onThisPage: 'This page',
+    search: 'Search',
+    reading: 'Reading',
+    mine: 'Me',
+    forum: 'Forum',
+    closeOnThisPage: 'Close the list for this page',
+  },
+  levels: {
+    more: (n: number) => `Beginner edition: ${n} intermediate or advanced ${n === 1 ? 'section is' : 'sections are'} hidden.`,
+    showAll: 'Show everything on this page',
+    mode: 'Edition',
+    modes: { full: 'Full', basic: 'Beginner' },
+  },
+  newcomer: {
+    title: 'Are you new to the club?',
+    body: 'The beginner edition shows only what new members need first and folds away intermediate and advanced sections. You can switch at any time in Reading settings.',
+    yes: 'Yes, use the beginner edition',
+    no: 'No, show the full edition',
+    close: 'Close and do not ask again',
+  },
+  intro: {
+    name: 'Introduction',
+    why: 'Why use it',
+    when: 'When to use it',
+    pitfalls: 'Common mistakes',
+    pitfallsHint: 'One per line.',
+    hint: 'An introduction for new members, written by the club (not transcribed from the original); any of the three may be left out.',
+  },
+  article: {
+    pictureMissing: (alt: string) => (alt.trim() ? `Picture not available right now: ${alt}` : 'Picture not available right now'),
+  },
+  print: {
+    club: 'Tamkang University Bridge Club',
+    book: 'Handbook',
+    profile: (name: string) => `System profile: ${name}`,
+    printed: (date: string) => `Printed: ${date}`,
+    contents: 'Contents',
+    head: (app: string, name: string) => `${app} · ${name}`,
+  },
+  overview: {
+    title: 'Card overview',
+    intro: 'Click a card to preview it on the right, then open the full page.',
+    tabs: 'By category',
+    all: 'All',
+    tiles: (n: number) => `${n} ${n === 1 ? 'convention' : 'conventions'}`,
+    overrides: (n: number) => `${n} ${n === 1 ? 'override' : 'overrides'}`,
+    preview: 'Preview',
+    pick: 'Pick a convention on the left to see its summary and sections here.',
+    sections: 'Sections',
+    tags: 'Tags',
+    open: 'Open convention',
+    close: 'Close preview',
+    toBook: 'Contents',
+  },
+}
+
+export const pageStrings = localized('pageStrings', { 'zh-TW': pageStringsZh, en: pageStringsEn })

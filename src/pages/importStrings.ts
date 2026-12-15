@@ -1,6 +1,7 @@
+import { localized, type Widen } from '../lib/i18n.ts'
 /** The import page's copy (split out of src/strings.ts so the first page does not carry it, e10-t21) */
 // AI import
-export const importStrings = {
+const importStringsZh = {
   title: '匯入檔案',
   intro:
     '把社團的 Word（.doc、.docx）或 PDF 檔交給 AI：它照網站的格式整理出標題、子標題和各段內容，判斷是新特約還是既有特約的新版，並放進合適的分類。結果會先打開在編輯器，你檢查、修改後按「儲存並發布」才會上線。',
@@ -38,3 +39,44 @@ export const importStrings = {
   deleteDraft: '刪除',
   cost: '每次分析都會用到社團的 AI 額度（幾頁的講義約新台幣 10 元，整本舊講義約 50 元）。',
 } as const
+
+const importStringsEn: Widen<typeof importStringsZh> = {
+  title: 'Import files',
+  intro:
+    "Give the club's Word (.doc, .docx) or PDF files to the AI: it arranges the titles, subheadings and content in the site's format, decides whether it is a new convention or a new version of an existing one, and puts it in a suitable category. The result opens in the editor first; it goes live only after you check it and press “Save and publish”.",
+  pick: 'Choose file',
+  pickHint: '.doc, .docx, .pdf or .txt; PDFs up to 20 MB',
+  reading: 'Reading the file…',
+  extracted: (n: number) => `Read ${n.toLocaleString('en')} characters from the file`,
+  pdfReady: (mb: string) => `The PDF (${mb} MB) goes straight to the AI`,
+  showText: 'Check the text that was read',
+  unsupported: 'Only .doc, .docx, .pdf or .txt files can be imported',
+  tooBig: 'PDFs are limited to 20 MB; split larger ones',
+  emptyText: 'No text was found in this file; if it is a scanned image, use a PDF instead',
+  instructions: 'Notes for the AI (optional)',
+  instructionsHint: 'e.g. This is the old handout; where it conflicts with a convention, the convention wins. Or: this is the revised Lebensohl',
+  start: 'Analyse',
+  cancel: 'Stop',
+  cancelled: 'Analysis stopped',
+  analysing: 'The AI is analysing…',
+  progress: (chars: number, sections: number, seconds: number) =>
+    `${chars.toLocaleString('en')} characters received, about ${sections} sections, ${seconds} s`,
+  slowHint: 'Long documents take a few minutes; keep this page open.',
+  notReady: 'AI import is not set up: an admin needs to set ANTHROPIC_API_KEY on Overtrick (see DEPLOY.md).',
+  tooLong: "The AI's reply hit the length limit; split the document and import the parts.",
+  refused: 'The AI declined to process this document.',
+  badReply: "The AI's reply was incomplete; please try again.",
+  done: (n: number) => `Done! The AI found ${n} ${n === 1 ? 'convention' : 'conventions'} in this document; open and check each before saving.`,
+  notes: "AI's notes",
+  open: 'Open in the editor',
+  willReplace: (name: string) => `Updates existing convention: ${name}`,
+  willAdd: 'New convention',
+  problems: (n: number) => `${n} ${n === 1 ? 'problem' : 'problems'} to fix in the editor`,
+  drafts: 'Recent imports',
+  noDrafts: 'No files imported yet',
+  draftLine: (file: string, by: string, time: string, n: number) => `${file} · ${by} · ${time} · ${n} ${n === 1 ? 'convention' : 'conventions'}`,
+  deleteDraft: 'Delete',
+  cost: "Every analysis uses the club's AI budget (a few pages cost about NT$10; the whole old handout about NT$50).",
+}
+
+export const importStrings = localized('importStrings', { 'zh-TW': importStringsZh, en: importStringsEn })

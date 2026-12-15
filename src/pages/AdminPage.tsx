@@ -30,6 +30,7 @@ import { mobile } from '../styles/tokens.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { review } from './reviewStrings.ts'
 import { tableReport } from './tableReportStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 社團管理. Admins manage everything, accounts included; editors (bookEdit) everything else
@@ -199,7 +200,7 @@ function AccountPanels() {
       <Panel aria-labelledby="applications">
         <PanelTitle id="applications">
           {t.applications}
-          {applications.length > 0 && `（${applications.length}）`}
+          {applications.length > 0 && `${P.open}${applications.length}${P.close}`}
         </PanelTitle>
         {!applications.length ? (
           <Muted>{t.noApplications}</Muted>
@@ -255,7 +256,7 @@ function AccountPanels() {
 
       <Panel aria-labelledby="members">
         <PanelTitle id="members">
-          {t.members}（{t.memberCount(users.length, settings.maxUsers)}）
+          {t.members}{P.open}{t.memberCount(users.length, settings.maxUsers)}{P.close}
         </PanelTitle>
         <TableScroll>
           <DataTable>
@@ -285,7 +286,7 @@ function AccountPanels() {
                           checked={permsOf(u).includes(p)}
                           disabled={u.admin}
                           onChange={(e) => toggle(u, p, e.target.checked)}
-                          aria-label={`${u.username}：${strings.permission[p]}`}
+                          aria-label={`${u.username}${P.colon}${strings.permission[p]}`}
                         />
                         {strings.permission[p]}
                       </Check>

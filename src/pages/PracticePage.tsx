@@ -22,6 +22,7 @@ import { levels, type Block, type Convention, type Level } from '../types/conven
 import { Frame } from './Frame.tsx'
 import { usePracticeQuizzes, useQuizRounds } from './practiceData.ts'
 import { practiceStrings as s } from './practiceStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 練習 (/practice, E6 e6-t02 e6-t03 e6-t05 e6-t07): meaning and call questions drawn from the reader's system
@@ -404,17 +405,17 @@ function Question({
           </Verdict>
           {quiz.kind === 'call' && !quiz.choices && (
             <Muted>
-              {s.yourCall}：<CallLabel call={picked} />
+              {s.yourCall}{P.colon}<CallLabel call={picked} />
               {!correct && (
                 <>
                   {' · '}
-                  {s.rightCall}：<CallLabel call={quiz.answer} />
+                  {s.rightCall}{P.colon}<CallLabel call={quiz.answer} />
                 </>
               )}
             </Muted>
           )}
           <PanelTitle as="h3">
-            {s.source}：{convention?.nameZh}
+            {s.source}{P.colon}{convention?.nameZh}
             {quiz.trail.length > 0 && ` › ${quiz.trail.join(' › ')}`}
           </PanelTitle>
           {block && (
@@ -520,7 +521,7 @@ function Summary({
                       <CallLabel call={quiz.answer} />
                     ) : (
                       <>
-                        <CallLabel call={quiz.call ?? ''} />：<RichText text={quiz.answer} />
+                        <CallLabel call={quiz.call ?? ''} />{P.colon}<RichText text={quiz.answer} />
                       </>
                     )}
                   </div>

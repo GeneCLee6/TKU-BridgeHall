@@ -24,6 +24,7 @@ import { OriginMark, ProfileNotes } from './ProfileMarks.tsx'
 import { SectionAccordion } from './SectionAccordion.tsx'
 import { RichText } from './Suit.tsx'
 import { Tag, TagList } from './Tag.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * A Swagger-style operation block: one convention, collapsed to its name, tags and summary.
@@ -90,7 +91,7 @@ export function ConventionCard({
             <RichText text={convention.summary} />
           </Summary>
           <MetaRow>
-            <TagList aria-label="標籤">
+            <TagList aria-label={strings.tags}>
               {convention.tags.map((t) => (
                 <Tag key={t} label={t} />
               ))}
@@ -134,10 +135,10 @@ export function ConventionCard({
             isOpen && <Loading role="status">{strings.loading}</Loading>
           )}
           <Source>
-            {strings.source}：{convention.source.title}
-            {convention.source.note && `（${convention.source.note}）`}・{strings.updated}：
+            {strings.source}{P.colon}{convention.source.title}
+            {convention.source.note && `${P.open}${convention.source.note}${P.close}`}{P.dot}{strings.updated}{P.colon}
             {convention.updated}
-            {online && `・${online}`}
+            {online && `${P.dot}${online}`}
           </Source>
         </Body>
       </Card>

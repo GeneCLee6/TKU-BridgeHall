@@ -30,6 +30,7 @@ import { Frame, Gate } from './Frame.tsx'
 import { WithSectionNav } from '../components/SectionNav.tsx'
 import { usePracticeQuizzes } from './practiceData.ts'
 import { practiceStrings as p } from './practiceStrings.ts'
+import { intlLocale, punct as P } from '../lib/i18n.ts'
 
 /**
  * 修題 (/practice/fixes, E6 e6-t06, AC-6.6), for editors (bookEdit): take a made question out,
@@ -150,7 +151,7 @@ function Fixes() {
                       )}
                     </div>
                     <Muted as="div">
-                      {s.by(f.by, new Date(f.at).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' }))}
+                      {s.by(f.by, new Date(f.at).toLocaleString(intlLocale, { dateStyle: 'short', timeStyle: 'short' }))}
                       {f.note && ` · ${f.note}`}
                     </Muted>
                   </li>
@@ -204,7 +205,7 @@ function BankExport({
               <Link to={fixPath(x.id)}>
                 <code>{x.id}</code>
               </Link>
-              ：{s.bankReasons[x.reason]}
+              {P.colon}{s.bankReasons[x.reason]}
             </li>
           ))}
         </FixList>
@@ -219,13 +220,13 @@ function BankExport({
 }
 
 function describe(fix: QuizFix): string {
-  if (fix.source === 'manual') return fix.disabled ? `${s.kindManual}（${s.disabled}）` : s.kindManual
+  if (fix.source === 'manual') return fix.disabled ? `${s.kindManual}${P.open}${s.disabled}${P.close}` : s.kindManual
   const parts = [
     fix.disabled && s.disabled,
     fix.answer !== undefined && s.answerChanged,
     fix.choices !== undefined && s.choicesChanged,
   ].filter(Boolean)
-  return parts.join('、')
+  return parts.join(P.list)
 }
 
 const lines = (text: string) =>

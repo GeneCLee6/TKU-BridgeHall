@@ -48,7 +48,9 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    // --bypass-lock: in CI's container the comparing run leaves Vite's command lock behind, and the
+    // run that writes fresh baselines after a difference could not start its server
+    command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

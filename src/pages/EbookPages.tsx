@@ -26,6 +26,7 @@ import { useAuth } from '../state/AuthContext.tsx'
 import { strings } from '../strings.ts'
 import { ebookStrings as t } from './ebookStrings.ts'
 import { Frame } from './Frame.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 // pdf.js only loads when a book is opened (e5-t10): never on the list, never on the home page
 const PdfReader = lazy(() => import('../components/PdfReader.tsx').then((m) => ({ default: m.PdfReader })))
@@ -96,7 +97,7 @@ function Ebooks() {
         <Muted role="status">{strings.loading}</Muted>
       ) : 'error' in list ? (
         <ErrorText role="alert">
-          {t.loadFailed}：{list.error}
+          {t.loadFailed}{P.colon}{list.error}
         </ErrorText>
       ) : !list.ebooks.length ? (
         <Muted>{t.empty}</Muted>
@@ -194,7 +195,7 @@ function Book() {
               .join(' · ')}
           </Muted>
           <Muted>
-            {t.licenseLabel}：{t.licenses[ebook.license]}（{t.licenseHints[ebook.license]}）
+            {t.licenseLabel}{P.colon}{t.licenses[ebook.license]}{P.open}{t.licenseHints[ebook.license]}{P.close}
           </Muted>
         </div>
       </Head>

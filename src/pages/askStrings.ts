@@ -1,10 +1,9 @@
 import type { AskLang, ParsedAnswer, RagErrorCode } from '../lib/rag/types.ts'
 
 /**
- * 問手冊's words (E12, pages/AskPage.tsx), in Traditional Chinese and English. The rest of the site
- * is Chinese only (NEXT.md §5); this page has both because the answer can be asked for in English
- * (the owner's decision, 2026-12-14, so it can be shown to English speakers), and the page follows
- * the language the reader picks for the answer. Like every *Strings.ts, only its lazy page loads it.
+ * 問手冊's words (E12, pages/AskPage.tsx), in Traditional Chinese and English. Unlike the other
+ * *Strings.ts modules (lib/i18n.ts), this page follows the language the reader picks for the
+ * answer, which starts as the site's interface language. Only its lazy page loads it.
  */
 export interface AskCopy {
   title: string

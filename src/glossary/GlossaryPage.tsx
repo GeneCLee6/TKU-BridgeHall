@@ -11,6 +11,7 @@ import { strings } from '../strings.ts'
 import { useGlossary } from './useGlossary.ts'
 import { filterTerms, termAnchor } from './match.ts'
 import { glossaryStrings as t } from './strings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * /glossary (e4-t05, AC-4.4): every term with its explanation, filtered as the reader types; a
@@ -68,7 +69,7 @@ export function GlossaryPage() {
                     <TermName>{term.term}</TermName>
                     {term.aliases.length > 0 && (
                       <Aliases>
-                        {t.aliases}：{term.aliases.join('、')}
+                        {t.aliases}{P.colon}{term.aliases.join(P.list)}
                       </Aliases>
                     )}
                   </dt>
@@ -78,7 +79,7 @@ export function GlossaryPage() {
                     </Definition>
                     {see && (
                       <Link to={`/c/${see.slug}`}>
-                        {t.see}：{see.nameZh}
+                        {t.see}{P.colon}{see.nameZh}
                       </Link>
                     )}
                   </dd>

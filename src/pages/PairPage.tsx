@@ -20,6 +20,7 @@ import { strings } from '../strings.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { Badge, MemberChip, Plain, ProfileEntries, Stack } from './TeamBlocks.tsx'
 import { teamStrings as t } from './teamStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 搭檔頁 (/pairs/:id, e2-t06, AC-2.5): the two partners, their team, and the partnership's profile:
@@ -136,7 +137,7 @@ function Pair() {
             ))}
           </Plain>
           <Muted>
-            {t.team}：{team ? <Link to={`/teams/${encodeURIComponent(team.id)}`}>{team.name}</Link> : t.noTeam}
+            {t.team}{P.colon}{team ? <Link to={`/teams/${encodeURIComponent(team.id)}`}>{team.name}</Link> : t.noTeam}
           </Muted>
           {pair.acceptedAt && <Muted>{t.since(date(pair.acceptedAt))}</Muted>}
           {pair.endedAt && <Muted>{t.endedAt(date(pair.endedAt))}</Muted>}
@@ -278,7 +279,7 @@ function CopyPanel({
                   <option value="">{t.copyPick}</option>
                   {sources.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {t.copyScope[s.scope]}：{s.name}
+                      {t.copyScope[s.scope]}{P.colon}{s.name}
                     </option>
                   ))}
                 </Select>

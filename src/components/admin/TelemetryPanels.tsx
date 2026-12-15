@@ -10,6 +10,7 @@ import { mobile } from '../../styles/tokens.ts'
 import { DataTable, TableScroll } from '../DataTable.tsx'
 import { Button, ErrorText, Muted, Notice, Panel, PanelTitle, Row } from '../ui.tsx'
 import { telemetryStrings as t } from './telemetryStrings.ts'
+import { punct as P } from '../../lib/i18n.ts'
 
 /**
  * 錯誤回報 (e10-t06) on the admin page: the browsers' errors the Worker kept, newest first, each
@@ -204,7 +205,7 @@ export function AnalyticsPanel() {
           </Charts>
           <Muted>{t.visitorsHint}</Muted>
           <details>
-            <summary>{`${t.weekly}${t.visitors}與${t.pages}（表格）`}</summary>
+            <summary>{t.weeklyTable(t.weekly, t.visitors, t.pages)}</summary>
             <TableScroll>
               <DataTable>
                 <thead>
@@ -264,7 +265,7 @@ function WeekBars({ title, weeks, value }: { title: string; weeks: BookAnalytics
       </figcaption>
       <Bars aria-hidden="true">
         {weeks.map((w) => (
-          <Column key={w.week} title={`${t.weekOf(w.week)}：${value(w)}`}>
+          <Column key={w.week} title={`${t.weekOf(w.week)}${P.colon}${value(w)}`}>
             <span style={{ height: `${(value(w) / max) * 100}%` }} />
           </Column>
         ))}

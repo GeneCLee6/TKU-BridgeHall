@@ -8,8 +8,10 @@ import { formatDateTime } from '../../lib/format.ts'
 import { useContent } from '../../state/ContentContext.tsx'
 import { strings } from '../../strings.ts'
 import { mobile } from '../../styles/tokens.ts'
-import { Button, ErrorText, Field, Input, Muted, Notice, Panel, PanelTitle, Row } from '../ui.tsx'
+import { Button, ErrorText, Field, Input, Muted, Notice, Panel, PanelTitle, Row } from '../ui.tsx'
+
 import { categoriesStrings } from './categoriesStrings.ts'
+import { punct as P } from '../../lib/i18n.ts'
 
 const t = categoriesStrings
 /** The Worker's limit (TKU-BridgeTable worker/book.ts CATEGORY_LIMITS) */
@@ -182,7 +184,7 @@ export function CategoriesPanel() {
                     disabled={used > 0}
                     title={used > 0 ? t.inUse(used) : undefined}
                     onClick={() => setRows((list) => list.filter((r) => r.id !== row.id))}
-                    aria-label={used > 0 ? `${t.remove(name)}：${t.inUse(used)}` : t.remove(name)}
+                    aria-label={used > 0 ? `${t.remove(name)}${P.colon}${t.inUse(used)}` : t.remove(name)}
                   >
                     <Trash2 size={16} aria-hidden />
                   </Button>

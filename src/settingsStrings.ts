@@ -1,9 +1,10 @@
+import { localized, type Widen } from './lib/i18n.ts'
 /**
  * Interface copy of 個人設定 (e9-t15, DESIGN-V2.md §10.5). Only the lazily loaded settings page
  * and 我的帳號 import it, so the home page's bundle does not carry it (scripts/check-budget.mjs).
  * Each choice is a name and, where it helps, one line on what it looks like.
  */
-export const settingsStrings = {
+const settingsStringsZh = {
   title: '個人設定',
   intro: '風格、版面與文字都可以照自己的習慣調，只改變你看到的樣子，不影響別人。選了會先預覽，按「儲存」才會保留；設定存在這台裝置的瀏覽器。',
   display: '顯示',
@@ -62,3 +63,64 @@ export const settingsStrings = {
   errors:
     '另外，網站出錯時會自動回報錯誤訊息、出錯的頁面（不含網址參數與編號）與網站版本給幹部修正，不含帳號或你輸入的內容；這和上面的開關無關。',
 } as const
+
+const settingsStringsEn: Widen<typeof settingsStringsZh> = {
+  title: 'Personal settings',
+  intro: 'Style, layout and text can all be set the way you like; they change only what you see, not what others see. A choice is previewed first and kept only when you press Save; settings are stored in this browser.',
+  display: 'Display',
+  displayIntro: 'Style, layout, font, text size, suit colours and density.',
+  toSettings: 'Open personal settings',
+  phoneNote: 'Phones always use one column and the bottom toolbar; layouts apply on computers and tablets.',
+  reset: 'Reset everything',
+  resetPreview: 'Switched to the defaults; press Save to apply.',
+  discard: 'Discard changes',
+  unsavedPlain: 'Not saved yet.',
+  unsaved: 'Previewing: not saved; leaving this page restores your settings.',
+  groups: {
+    style: 'Style',
+    layout: 'Layout',
+    theme: 'Light / dark',
+    font: 'Font',
+    textSize: 'Text size',
+    suitColors: 'Suit colours',
+    density: 'Density',
+  },
+  styles: {
+    general: ['Standard', 'The usual colours and rounded corners (default)'],
+    chinese: ['Chinese', 'Rice paper, ink and vermilion; serif headings, double rules'],
+    soft: ['Soft', 'Teal and mango; large radii, no borders, raised cards'],
+    night: ['Night', 'Graphite and amber; always dark when following the system'],
+    suits: ['Four-colour', 'Pure white and black, bold lines, the four suit colours as accents'],
+    plain: ['Minimal', 'Black, white and grey; square corners, thin lines, small tight text'],
+  },
+  layouts: {
+    whole: ['One page', 'Contents on the left, “On this page” on the right on wide screens (default)'],
+    three: ['Three columns', '“On this page” stays in the right column from tablet width'],
+    focus: ['Focus', 'Contents hidden, text centred'],
+    cards: ['Card overview', 'The home page shows convention cards; click one to preview it on the right'],
+  },
+  fonts: {
+    style: ['Follow style', "The style's own fonts"],
+    serif: ['Serif headings', 'Headings in a serif face, body unchanged'],
+    sans: ['Sans serif', 'Headings and body in a sans-serif face'],
+    system: ['System font', "Use the device's fonts; no web fonts downloaded"],
+  },
+  suitColors: {
+    four: ['Four colours', '♥ red, ♦ orange, ♣ green, ♠ black'],
+    two: ['Two colours', '♥♦ red, ♣♠ black, like a two-colour deck'],
+  },
+  densities: {
+    comfortable: ['Comfortable', 'The default spacing'],
+    compact: ['Compact', 'Tighter spacing and line height; more on a screen'],
+  },
+  privacy: 'Privacy',
+  analytics: 'Send anonymous usage statistics',
+  analyticsHint:
+    'Helps the officers see which conventions, searches and practice are used most. Only sent: which page was opened (without query parameters; member, team and profile IDs removed), searches you paused on, which kind of system profile you switched to (club, team or partnership, not which one), and practice answers right or wrong. No account, name or anything that identifies you; the random ID used for statistics changes every week.',
+  analyticsSignal: 'Your browser asks sites not to track you (Global Privacy Control or Do Not Track), so this is off by default; you can turn it on to help.',
+  analyticsClub: 'Club admins can also turn it off for everyone.',
+  errors:
+    'Separately, when the site breaks it reports the error message, the page (without query parameters or IDs) and the site version to the officers so they can fix it, without your account or anything you typed; this is not affected by the switch above.',
+}
+
+export const settingsStrings = localized('settingsStrings', { 'zh-TW': settingsStringsZh, en: settingsStringsEn })

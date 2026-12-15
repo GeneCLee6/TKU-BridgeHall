@@ -1,12 +1,13 @@
 import type { ShowsField } from '../lib/specReport.ts'
 import type { UnresolvedReason } from '../lib/systemSpec.ts'
+import { localized, type Widen } from '../lib/i18n.ts'
 
 /**
  * The words of the report page /integrations/table (E7 e7-t04) and its link on the admin page.
  * Kept here instead of strings.ts, which is part of the home page's bundle, so that they load
  * with the page (the home page's JS budget, docs/NEXT.md).
  */
-export const tableReport = {
+const tableReportZh = {
   title: '牌桌整合',
   adminLink: '牌桌整合：橋館與牌桌機器人的差異報告',
   intro:
@@ -102,3 +103,102 @@ export const tableReport = {
     oneRound: '迫叫一圈',
   },
 } as const
+
+const tableReportEn: Widen<typeof tableReportZh> = {
+  title: 'Table integration',
+  adminLink: 'Table integration: differences between BridgeHall and the table robot',
+  intro:
+    "When Overtrick's robot (TKB) plays the TKU system, its call explanations quote the BridgeHall text synced from here; it still bids by the table's verified rules. This page turns a profile's response tables into rules and lists calls that disagree with the table's rules, calls the table has no rule for, and calls that could not be converted. Conversion only takes the HCP, lengths, shape, forcing and convention names written in the original; it adds and changes nothing.",
+  profile: 'System profile',
+  tableFollows: (name: string) =>
+    `The table robot currently follows the BridgeHall text of “${name}” (the table's SYSTEM_PROFILE_ID setting).`,
+  converting: "Converting the profile's response tables…",
+  neverSynced: 'This profile has not been synced to the table yet.',
+  synced: (at: string, by: string) => `Last synced: ${at} (${by})`,
+  upToDate: 'Same as the current content.',
+  outOfDate: 'The content changed after the sync; the table still uses the old text.',
+  sync: 'Sync to the table again',
+  syncing: 'Syncing…',
+  syncedNow: 'Synced to the table.',
+  summary: 'Summary',
+  counts: (rules: number, unresolved: number) => `${rules} rules converted; ${unresolved} rows could not be converted.`,
+  comparing: (done: number, all: number) => `Comparing with the table's rules (${done} / ${all} auctions)…`,
+  compared: (differ: number, missing: number) =>
+    `${differ} disagree with the table's rules; the table has no rule for ${missing}.`,
+  compareFailed: "Comparing with the table's rules failed: ",
+  retry: 'Try again',
+  differTitle: "Calls that disagree with the table's rules",
+  differIntro: "Only what the BridgeHall text states is compared; extra detail in the table's rules is not a disagreement.",
+  noDiffer: 'No calls disagree.',
+  missingTitle: 'Calls the table has no rule for',
+  missingIntro: 'The table robot never makes this call in this auction (or has no rule at all), so the explanation never appears.',
+  unresolvedTitle: 'Calls that could not be converted',
+  unresolvedIntro:
+    'These rows are not in the rules, and the table never uses their text. Rows whose auction and call can be read (several hands listed, hand conditions in brackets, no HCP or length found) can be given HCP, lengths and forcing with “Add conditions”; once saved they become rules.',
+  colConditions: 'Hand conditions',
+  fill: 'Add conditions',
+  edit: 'Change',
+  filledTitle: 'Calls with conditions added by officers',
+  filledIntro:
+    "These rows' rules use conditions added by officers, not read from the original. The conditions are stored on the club version's call rows (the original is not changed and the site does not show them), and profiles that use the call follow them; rows a profile rewrote need their own. After content changes, press “Sync to the table again”.",
+  conditions: {
+    loading: 'Reading this row…',
+    intro: (call: string) => `Hand conditions for “${call}”: an empty maximum means no limit, an empty minimum means 0.`,
+    several: (n: number) => `This section has ${n} rows with the same call, meaning and auction; they are saved together.`,
+    gone: "This row is not in the club version: the profile may have rewritten its text, or the content just changed. Try the profile editor, or reload and try again.",
+    hcp: 'HCP',
+    len: (suit: string) => `${suit} length`,
+    low: (label: string) => `${label} minimum`,
+    high: (label: string) => `${label} maximum`,
+    noTop: 'No limit',
+    forcing: 'Forcing',
+    forcingNone: 'Not given',
+    save: 'Save conditions',
+    saving: 'Saving…',
+    clear: 'Clear conditions',
+    cancel: 'Cancel',
+    saved: 'Conditions saved; the rules were converted again.',
+    cleared: 'Conditions cleared; the rules were converted again.',
+    conflict: 'Someone just changed this convention; reload the page and try again.',
+    saveNote: (call: string) => `Hand conditions for ${call}`,
+  },
+  rows: (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`,
+  colConvention: 'Convention',
+  colAuction: 'Auction',
+  colCall: 'Call',
+  colBook: 'BridgeHall',
+  colRead: 'Read as',
+  colTable: 'Table',
+  colDiff: 'Difference',
+  colDetail: 'Detail',
+  opening: '(opening)',
+  noRule: 'No rule',
+  field: {
+    hcp: 'HCP',
+    lenS: '♠ length',
+    lenH: '♥ length',
+    lenD: '♦ length',
+    lenC: '♣ length',
+    balanced: 'Balanced',
+    forcing: 'Forcing',
+    name: 'Convention',
+  },
+  reason: {
+    pending: 'To confirm',
+    noAuction: 'No auction',
+    noQuestion: 'The auction has no “?” (an example) or more than one',
+    auctionCell: 'A cell of the auction is not a call',
+    call: 'The call is not a call',
+    alternatives: 'Several hands listed (numbered or “or”)',
+    bracketed: 'Hand conditions in brackets',
+    noConditions: 'No HCP, length or shape found',
+  },
+  shows: {
+    hcp: (range: string) => `${range} HCP`,
+    balanced: 'Balanced',
+    game: 'Game forcing',
+    oneRound: 'Forcing one round',
+  },
+}
+
+export const tableReport = localized('tableReport', { 'zh-TW': tableReportZh, en: tableReportEn })

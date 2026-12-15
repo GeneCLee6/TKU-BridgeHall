@@ -12,6 +12,7 @@ import { cardApi } from '../lib/cardApi.ts'
 import { formatDateTime } from '../lib/format.ts'
 import { makeDocx, snapshotPath } from './cardOutput.ts'
 import { cardStrings as t } from './cardStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** 下載 Word (e3-t08, AC-3.5): the WBF card also in Gill Sans, as on the CTCBA download page */
 export function WordDownload({
@@ -244,7 +245,7 @@ export function CardVersions({
     <Box data-print="hide">
       <summary>
         {t.versions.title}
-        {mine.length > 0 && `（${mine.length}）`}
+        {mine.length > 0 && `${P.open}${mine.length}${P.close}`}
       </summary>
       <Muted>{t.versions.intro}</Muted>
       {!signedIn ? (

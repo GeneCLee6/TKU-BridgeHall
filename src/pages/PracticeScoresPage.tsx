@@ -10,6 +10,7 @@ import { useProfiles } from '../state/ProfileContext.tsx'
 import { Frame } from './Frame.tsx'
 import { usePracticeQuizzes, useQuizRounds } from './practiceData.ts'
 import { practiceStrings as p } from './practiceStrings.ts'
+import { intlLocale, punct as P } from '../lib/i18n.ts'
 
 /**
  * 成績與錯題本 (/practice/scores, E6 e6-t05, AC-6.4): the reader's share right, overall and by
@@ -140,7 +141,7 @@ export function PracticeScoresPage() {
                             </div>
                           ) : (
                             <div>
-                              <CallLabel call={quiz.call ?? ''} />：<RichText text={quiz.answer} />
+                              <CallLabel call={quiz.call ?? ''} />{P.colon}<RichText text={quiz.answer} />
                             </div>
                           )}
                         </li>
@@ -162,7 +163,7 @@ export function PracticeScoresPage() {
                   .map((r) => (
                     <li key={r.id}>
                       {s.recentRow(
-                        new Date(r.at).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' }),
+                        new Date(r.at).toLocaleString(intlLocale, { dateStyle: 'short', timeStyle: 'short' }),
                         profileName(r.profileId),
                         r.answers.filter((a) => a.right).length,
                         r.answers.length,

@@ -8,6 +8,7 @@ import { mobile } from '../../styles/tokens.ts'
 import { Button, ErrorText, Field, Input, Muted, Notice, Panel, PanelTitle, Row, Select } from '../ui.tsx'
 
 import { teamsStrings } from './teamsStrings.ts'
+import { punct as P } from '../../lib/i18n.ts'
 
 const t = teamsStrings
 
@@ -252,7 +253,7 @@ function TeamItem({ team, members, nameOf, run }: ItemProps) {
           <ul aria-label={t.pairs(team.name)}>
             {pairs.map((p) => (
               <li key={p.id}>
-                {p.userIds.map(nameOf).join('＋')}
+                {p.userIds.map(nameOf).join(P.plus)}
                 {p.acceptedAt && <Small as="span"> · {formatDateTime(p.acceptedAt)}</Small>}
               </li>
             ))}

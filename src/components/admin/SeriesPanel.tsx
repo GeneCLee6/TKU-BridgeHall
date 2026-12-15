@@ -10,6 +10,7 @@ import { strings } from '../../strings.ts'
 import { mobile } from '../../styles/tokens.ts'
 import type { ArticleMeta } from '../../types/article.ts'
 import { Button, ErrorText, Field, Input, Muted, Notice, Panel, PanelTitle, Row } from '../ui.tsx'
+import { punct as P } from '../../lib/i18n.ts'
 
 const t = libraryStrings.admin
 
@@ -177,7 +178,7 @@ export function SeriesPanel() {
                     disabled={used > 0 || rows.length === 1}
                     title={used > 0 ? t.inUse(used) : undefined}
                     onClick={() => setRows((list) => list.filter((r) => r.id !== row.id))}
-                    aria-label={used > 0 ? `${t.remove(name)}：${t.inUse(used)}` : t.remove(name)}
+                    aria-label={used > 0 ? `${t.remove(name)}${P.colon}${t.inUse(used)}` : t.remove(name)}
                   >
                     <Trash2 size={16} aria-hidden />
                   </Button>
