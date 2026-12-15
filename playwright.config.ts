@@ -50,7 +50,8 @@ export default defineConfig({
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    // CI's baseline step sets PW_REUSE_SERVER: the comparing run's server may still be up
+    reuseExistingServer: !process.env.CI || !!process.env.PW_REUSE_SERVER,
     timeout: 60_000,
   },
 })
