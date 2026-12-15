@@ -9,6 +9,7 @@ import { strings } from '../../strings.ts'
 import type { Convention } from '../../types/convention.ts'
 import { DiffView } from '../DiffView.tsx'
 import { Button, ErrorText, Field, Muted, Select } from '../ui.tsx'
+import { punct as P } from '../../lib/i18n.ts'
 
 const EDITING = 'editing'
 
@@ -73,7 +74,7 @@ export function ComparePanel({
     <Wrap aria-labelledby="compare-title">
       <Head>
         <h2 id="compare-title">
-          {d.compareTitle}：{fromLabel}
+          {d.compareTitle}{P.colon}{fromLabel}
         </h2>
         <Button type="button" $small onClick={onClose}>
           {d.closeCompare}

@@ -18,6 +18,7 @@ import type { Term } from '../types/glossary.ts'
 import { compileGlossary, splitTerms, termAnchor } from './match.ts'
 import { glossaryStrings as t } from './strings.ts'
 import { useGlossary } from './useGlossary.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * Marks glossary terms in the reading pages' text (e4-t06): RichText with `glossary` set asks the
@@ -110,7 +111,7 @@ export function TermMark({ term, children }: { term: Term; children: ReactNode }
           <PopLinks>
             {see && (
               <Link to={`/c/${see.slug}`}>
-                {t.see}：{see.nameZh}
+                {t.see}{P.colon}{see.nameZh}
               </Link>
             )}
             <Link to={`/glossary#${termAnchor(term.term)}`}>{t.openPage}</Link>

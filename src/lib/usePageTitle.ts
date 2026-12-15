@@ -6,7 +6,7 @@ export function usePageTitle(title: string | undefined) {
   useEffect(() => {
     if (!title) return
     const before = document.title
-    document.title = `${title}｜${strings.appNameZh}`
+    document.title = `${title}${strings.titleSeparator}${strings.appName}`
     return () => {
       document.title = before
     }

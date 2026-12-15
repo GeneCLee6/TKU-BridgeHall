@@ -4,6 +4,8 @@ import styled from 'styled-components'
 import type { SearchFn } from '../lib/search.ts'
 import { strings } from '../strings.ts'
 import { mobile } from '../styles/tokens.ts'
+import { lang, punct as P } from '../lib/i18n.ts'
+import { LangToggle } from './LangToggle.tsx'
 import { LogoMark } from './Logo.tsx'
 import { ReadingSettingsButton } from './ReadingSettingsButton.tsx'
 import { SearchBar } from './SearchBar.tsx'
@@ -38,16 +40,23 @@ export function AppHeader({
         <LogoMark size={40} />
         <BrandText>
           <strong lang="en">{strings.appNameEn}</strong>
-          <span>
-            {strings.appNameZh}
-            <Tagline>・{strings.tagline}</Tagline>
-          </span>
+          {lang === 'en' ? (
+            <span>
+              <Tagline>{strings.tagline}</Tagline>
+            </span>
+          ) : (
+            <span>
+              {strings.appNameZh}
+              <Tagline>{P.dot}{strings.tagline}</Tagline>
+            </span>
+          )}
           <span className="visually-hidden">{` ${strings.pages.home}`}</span>
         </BrandText>
       </Brand>
       {profile}
       {search ? <SearchBar search={search} onFocus={onSearchFocus} /> : <Spacer />}
       <SiteNav />
+      <LangToggle />
       <ReadingSettingsButton toolbar={toolbar} />
       {account}
     </Bar>

@@ -41,6 +41,7 @@ import { Frame, Gate } from './Frame.tsx'
 import { diffText as d, review as r } from './reviewStrings.ts'
 
 import { editorStrings } from '../components/editor/editorStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 const t = editorStrings
 
@@ -554,7 +555,7 @@ function EditorBody({
             {source.reviewNotes && (
               <>
                 <br />
-                <strong>{t.draftNote}：</strong>
+                <strong>{t.draftNote}{P.colon}</strong>
                 {source.reviewNotes}
               </>
             )}
@@ -569,7 +570,7 @@ function EditorBody({
             {wip.reviewedBy && wip.reviewNote !== undefined && (
               <>
                 <br />
-                <strong>{r.sentBack(wip.reviewedBy, formatDateTime(wip.reviewedAt ?? wip.updatedAt))}：</strong>
+                <strong>{r.sentBack(wip.reviewedBy, formatDateTime(wip.reviewedAt ?? wip.updatedAt))}{P.colon}</strong>
                 {wip.reviewNote || r.sentBackNoReason}
               </>
             )}
@@ -669,13 +670,13 @@ function EditorBody({
           <ErrorText role="alert">
             {t.problems}
             {'\n'}
-            {problems.map((p) => `・${p}`).join('\n')}
+            {problems.map((p) => `${P.dot}${p}`).join('\n')}
           </ErrorText>
         )}
         {warnings.length > 0 && (
           <Warnings>
             <summary>
-              {t.warnings}（{warnings.length}）
+              {t.warnings}{P.open}{warnings.length}{P.close}
             </summary>
             <ul>
               {warnings.map((w, i) => (

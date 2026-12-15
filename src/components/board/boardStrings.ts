@@ -1,6 +1,7 @@
+import { localized, type Widen } from '../../lib/i18n.ts'
 /** The deal, hand and auction boards' copy (split out of src/strings.ts so the first page does not carry it, e10-t21) */
 // Deals, hands and auctions in forum posts (E11)
-export const boardStrings = {
+const boardStringsZh = {
   seatNames: { N: '北', E: '東', S: '南', W: '西' },
   seatHand: (seat: string) => `${seat}家`,
   vulNames: { None: '雙無身價', NS: '南北有身價', EW: '東西有身價', Both: '雙有身價' },
@@ -35,3 +36,41 @@ export const boardStrings = {
   auctionEnded: '叫牌結束',
   nextToCall: (seat: string) => `輪到${seat}家`,
 } as const
+
+const boardStringsEn: Widen<typeof boardStringsZh> = {
+  seatNames: { N: 'North', E: 'East', S: 'South', W: 'West' },
+  seatHand: (seat: string) => seat,
+  vulNames: { None: 'None vulnerable', NS: 'N-S vulnerable', EW: 'E-W vulnerable', Both: 'Both vulnerable' },
+  dealer: 'Dealer',
+  dealerLine: (seat: string) => `Dealer: ${seat}`,
+  vul: 'Vulnerability',
+  deal: 'Deal',
+  hand: 'Hand',
+  void: '—',
+  cardName: (suit: string, rank: string) => `${suit}${rank}`,
+  heldBy: (card: string, seat: string) => `${card} (${seat})`,
+  cardPanel: 'Pick cards',
+  cardPanelHint: 'Arrow keys move; Enter or Space picks a card',
+  seatToFill: 'Whose cards to pick',
+  seatCount: (seat: string, n: number) => `${seat} ${n}/13`,
+  fillRest: (seat: string) => `Give the rest to ${seat}`,
+  clearDeal: 'Clear all',
+  clearHand: 'Clear',
+  handStatus: (n: number, points: number) => `${n}/13 picked · ${points} HCP`,
+  dealComplete: 'All four hands are complete',
+  dealIncomplete: (n: number) => `${n} ${n === 1 ? 'card' : 'cards'} to go`,
+  auctionBox: 'Bidding box',
+  auctionBoxHint: 'Choose a level, then a strain; on the keyboard press 1–7 then C D H S N, P for Pass, X for double or redouble',
+  level: (n: number) => `Level ${n}`,
+  notrump: 'NT',
+  notrumpName: 'No trumps',
+  undo: 'Undo last call',
+  clearAuction: 'Clear auction',
+  alert: 'Alert',
+  alertPlaceholder: 'Explanation of the next call',
+  alertNote: (text: string) => ` (${text})`,
+  auctionEnded: 'Auction over',
+  nextToCall: (seat: string) => `${seat} to call`,
+}
+
+export const boardStrings = localized('boardStrings', { 'zh-TW': boardStringsZh, en: boardStringsEn })

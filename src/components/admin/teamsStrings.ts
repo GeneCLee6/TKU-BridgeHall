@@ -1,6 +1,7 @@
+import { localized, type Widen } from '../../lib/i18n.ts'
 /** The admin page's 隊伍 panel copy (split out of src/strings.ts so the first page does not carry it, e10-t21) */
 // 社團管理 → 隊伍 (editors; e2-t07, e2-t10)
-export const teamsStrings = {
+const teamsStringsZh = {
   title: '隊伍',
   intro: '隊長與編輯者管隊伍；隊伍的制度集只有隊長能改，打開「隊員可編輯制度集」後隊員也能改。',
   none: '還沒有隊伍',
@@ -25,3 +26,31 @@ export const teamsStrings = {
   pairs: (team: string) => `${team} 的搭檔`,
   noPairs: '這一隊還沒有搭檔',
 } as const
+
+const teamsStringsEn: Widen<typeof teamsStringsZh> = {
+  title: 'Teams',
+  intro: "Captains and editors manage teams. Only the captain can change a team's system profile, unless “Members can edit the profile” is on.",
+  none: 'No teams yet',
+  captain: 'Captain',
+  members: 'Members',
+  count: (n: number, max: number) => `${n} / ${max}`,
+  newName: 'Team name',
+  create: 'Create team',
+  pick: 'Choose a member',
+  captainOf: (team: string) => `Captain of ${team}`,
+  addTo: (team: string) => `Member to add to ${team}`,
+  add: 'Add',
+  remove: (name: string, team: string) => `Remove ${name} from ${team}`,
+  membersEdit: 'Members can edit the profile',
+  archive: 'Archive',
+  unarchive: 'Unarchive',
+  archived: 'Archived',
+  unsaved: 'Not saved yet.',
+  confirmRemove: (name: string, team: string) => `Remove ${name} from “${team}”?`,
+  confirmArchive: (team: string) => `Archive “${team}”? Its members and captain cannot be changed once archived.`,
+  confirmUnarchive: (team: string) => `Unarchive “${team}”?`,
+  pairs: (team: string) => `Partnerships in ${team}`,
+  noPairs: 'This team has no partnerships yet',
+}
+
+export const teamsStrings = localized('teamsStrings', { 'zh-TW': teamsStringsZh, en: teamsStringsEn })

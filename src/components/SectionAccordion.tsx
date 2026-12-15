@@ -14,6 +14,7 @@ import { KindLevel } from './KindLevel.tsx'
 import { PendingNote } from './PendingNote.tsx'
 import { originColor, OriginMark, ProfileNotes } from './ProfileMarks.tsx'
 import { RichText } from './Suit.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 type HeadingTag = 'h3' | 'h4' | 'h5' | 'h6'
 
@@ -105,7 +106,7 @@ export function SectionAccordion({
             <Content forceMount data-accordion-content>
               {section.originalTitle && (
                 <Original>
-                  {strings.originalTitle}：{section.originalTitle}
+                  {strings.originalTitle}{P.colon}{section.originalTitle}
                 </Original>
               )}
               <ProfileNotes slug={slug} sectionId={section.id} />

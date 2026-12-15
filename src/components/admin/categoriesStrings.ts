@@ -1,6 +1,7 @@
+import { localized, type Widen } from '../../lib/i18n.ts'
 /** The admin page's 分類 panel copy (split out of src/strings.ts so the first page does not carry it, e10-t21) */
 // 社團管理 → 分類 (editors with bookEdit too)
-export const categoriesStrings = {
+const categoriesStringsZh = {
   title: '分類',
   intro:
     '目錄與首頁依這裡的分類分組，編輯器的分類選單也是這一份。改名、排序、新增或刪除之後按「儲存分類」，大家重新整理就會看到。',
@@ -26,3 +27,32 @@ export const categoriesStrings = {
   tooMany: (max: number) => `分類最多 ${max} 個。`,
   reload: '重新載入',
 } as const
+
+const categoriesStringsEn: Widen<typeof categoriesStringsZh> = {
+  title: 'Categories',
+  intro:
+    "The contents and the home page are grouped by these categories, and so is the editor's category menu. After renaming, reordering, adding or deleting, press “Save categories”; everyone sees it after reloading.",
+  bundled: "These are the site's built-in categories; the first save switches to an online copy.",
+  updated: (name: string, time: string) => `Last changed by ${name} at ${time}`,
+  name: 'Name',
+  description: 'Description',
+  conventions: 'Conventions',
+  order: 'Order',
+  nameOf: (label: string) => `Name of “${label || 'new category'}”`,
+  descriptionOf: (label: string) => `Description of “${label || 'new category'}”`,
+  up: (label: string) => `Move “${label}” up`,
+  down: (label: string) => `Move “${label}” down`,
+  remove: (label: string) => `Delete “${label}”`,
+  inUse: (n: number) => `It still holds ${n} ${n === 1 ? 'convention' : 'conventions'}; move them to another category in the editor before deleting it`,
+  add: 'Add category',
+  newName: 'New category name',
+  newDescription: 'Description (optional)',
+  save: 'Save categories',
+  undo: 'Discard changes',
+  unsaved: 'There are unsaved changes.',
+  nameRequired: 'Every category needs a name.',
+  tooMany: (max: number) => `At most ${max} categories.`,
+  reload: 'Reload',
+}
+
+export const categoriesStrings = localized('categoriesStrings', { 'zh-TW': categoriesStringsZh, en: categoriesStringsEn })

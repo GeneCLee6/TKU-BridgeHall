@@ -1,10 +1,11 @@
 import type { PendingStatus } from '../lib/api.ts'
+import { localized, type Widen } from '../lib/i18n.ts'
 
 /**
  * Text for the 待確認 panel (E8 e8-t06, e8-t07, e8-t08). Only the panel imports it (lazy), so it
  * stays out of the home page's JavaScript.
  */
-export const pendingText = {
+const pendingTextZh = {
   title: '待確認面板',
   intro:
     '原文有疑義、等幹部確認的地方都在這裡。待確認寫在特約內容裡；這裡記誰負責、進度與備註。要關閉一則待確認，先寫下關閉依據，再到編輯器修改內容並送審，審核者發布後就會自動關閉。',
@@ -42,3 +43,44 @@ export const pendingText = {
   closedEmpty: '還沒有關閉過的待確認。',
   readOnly: '有編輯權限的幹部可以指派與更新進度。',
 }
+
+const pendingTextEn: Widen<typeof pendingTextZh> = {
+  title: 'Items to confirm',
+  intro:
+    'Every doubtful point in the original that waits for officers to confirm. The doubt itself is written in the convention; here you record who owns it, progress and notes. To close one, first write down the resolution, then edit the content in the editor and send it for review; it closes automatically when a reviewer publishes.',
+  status: {
+    open: 'Open',
+    working: 'In progress',
+    confirmed: 'Confirmed',
+    parked: 'Parked',
+  },
+  filterStatus: 'Status',
+  filterAll: 'All',
+  filterMine: 'Only mine',
+  shown: (n: number, total: number) => (n === total ? `${total} in all` : `Showing ${n} of ${total}`),
+  empty: 'Nothing to confirm.',
+  emptyFiltered: 'Nothing matches the filter.',
+  where: 'Where',
+  question: 'Question',
+  assignee: 'Owner',
+  nobody: '(unassigned)',
+  note: 'Note',
+  resolution: 'Resolution',
+  resolutionHint: 'e.g. Confirmed by the president at practice on 28/10; follow the 2011 handout. It is recorded with the version when closed.',
+  updated: (by: string, at: string) => `Updated by ${by} at ${at}`,
+  edit: 'Update',
+  editOf: (where: string) => `Update: ${where}`,
+  save: 'Save',
+  saving: 'Saving…',
+  cancel: 'Cancel',
+  saved: 'Saved.',
+  close: 'Write resolution and edit content',
+  closeHint: 'Saves the resolution, then opens the editor: remove this doubt (changing the text if needed) and send for review; it closes when published.',
+  closeNeedsResolution: 'Write the resolution first.',
+  closedTitle: 'Recently closed',
+  closedBy: (by: string, at: string, version?: number) => `Closed when ${by} published${version ? ` version ${version}` : ''} at ${at}`,
+  closedEmpty: 'Nothing has been closed yet.',
+  readOnly: 'Officers with edit permission can assign and update progress.',
+}
+
+export const pendingText = localized('pendingText', { 'zh-TW': pendingTextZh, en: pendingTextEn })

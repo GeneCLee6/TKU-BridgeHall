@@ -67,7 +67,7 @@ const FORUM: Record<string, unknown> = {
   '/api/forum/search': { posts: POSTS.filter((p) => p.id === 'p2'), page: 1, pages: 1, query: '1NT', total: 1 },
 }
 
-async function serve(page: Page, signedOut: boolean) {
+export async function serve(page: Page, signedOut: boolean) {
   await page.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/me' && !signedOut) return route.fulfill({ json: { user: READER } })

@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import { cardStrings as t } from '../pages/cardStrings.ts'
 import type { Convention } from '../types/convention.ts'
 import { cardPlaces } from './places.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** The cells a section fills on the convention cards, linked to them (e3-t10); see placesContext.tsx */
 export default function CardPlaces({
@@ -23,7 +24,7 @@ export default function CardPlaces({
       <span>{t.places.title}</span>
       {places.map((p, i) => (
         <span key={p.slot}>
-          {i > 0 && '、'}
+          {i > 0 && P.list}
           <Link
             to={`/cards/${encodeURIComponent(profileId)}/${p.path}?cell=${encodeURIComponent(p.slot)}`}
             aria-label={t.places.link(t.places.short[p.templateId], p.label)}

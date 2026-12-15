@@ -1,8 +1,9 @@
+import { localized, type Widen } from '../lib/i18n.ts'
 /**
  * The glossary's interface copy (e4-t05–t07). Apart from strings.ts so the home page's bundle does
  * not carry it (same rule as pageStrings.ts).
  */
-export const glossaryStrings = {
+const glossaryStringsZh = {
   title: '名詞解釋',
   intro: '手冊裡用到的名詞與縮寫。內文中有解釋的名詞會加上點線底線，點一下就能看解釋。',
   empty: '還沒有名詞解釋。名詞由幹部撰寫，寫好後會出現在這裡。',
@@ -37,3 +38,39 @@ export const glossaryStrings = {
   duplicate: (name: string) => `名詞或別名重複：${name}`,
   tooMany: (n: number) => `名詞最多 ${n} 條`,
 }
+
+const glossaryStringsEn: Widen<typeof glossaryStringsZh> = {
+  title: 'Glossary',
+  intro: 'Terms and abbreviations used in the handbook. Terms with an explanation are underlined with dots in the text; click one to read it.',
+  empty: 'No glossary entries yet. Officers write them, and they will appear here.',
+  filter: 'Find a term',
+  filterPlaceholder: 'Type a term, an alias or a word from the explanation',
+  noMatch: 'No terms match.',
+  count: (n: number) => `${n} ${n === 1 ? 'term' : 'terms'}`,
+  aliases: 'Also called',
+  see: 'Related conventions',
+  edit: 'Edit the glossary',
+  termButton: (term: string) => `Glossary: ${term}`,
+  close: 'Close',
+  openPage: 'Open the glossary',
+  editTitle: 'Edit the glossary',
+  editIntro: "Saved as a whole. Terms and aliases must be unique, ignoring case; separate aliases with commas. Explanations should be the club's own words, not copied from elsewhere.",
+  bundled: 'This is the built-in glossary (not changed online).',
+  updated: (by: string, at: string) => `Last changed by ${by} at ${at}`,
+  term: 'Term',
+  aliasesField: 'Aliases (comma-separated)',
+  definition: 'Explanation',
+  seeField: 'Related conventions (optional)',
+  seeNone: '(none)',
+  add: 'Add term',
+  remove: (term: string) => `Delete “${term || 'untitled'}”`,
+  save: 'Save glossary',
+  saving: 'Saving…',
+  reload: 'Reload',
+  back: 'Back to the glossary',
+  incomplete: 'Every term needs a name and an explanation.',
+  duplicate: (name: string) => `Duplicate term or alias: ${name}`,
+  tooMany: (n: number) => `At most ${n} terms`,
+}
+
+export const glossaryStrings = localized('glossaryStrings', { 'zh-TW': glossaryStringsZh, en: glossaryStringsEn })

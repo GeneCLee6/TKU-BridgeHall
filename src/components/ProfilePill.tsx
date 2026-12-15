@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import type { AppTheme } from '../styles/tokens.ts'
 import { useProfiles } from '../state/ProfileContext.tsx'
 import { strings } from '../strings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** The capsule both the static pill and the profile menu are drawn in (DESIGN-V2 §5.1) */
 // oxlint-disable-next-line react/only-export-components
@@ -30,7 +31,7 @@ export function ProfilePill() {
   return (
     <Pill data-print="hide">
       <BookOpen size={16} aria-hidden />
-      <span className="visually-hidden">{strings.profiles.label}：</span>
+      <span className="visually-hidden">{strings.profiles.label}{P.colon}</span>
       {name}
     </Pill>
   )

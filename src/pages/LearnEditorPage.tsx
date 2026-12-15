@@ -23,6 +23,7 @@ import { useContent } from '../state/ContentContext.tsx'
 import type { Convention } from '../types/convention.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { learnStrings } from './learnStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 const t = learnStrings.editor
 
@@ -320,7 +321,7 @@ function QuizLine({ quiz }: { quiz: Quiz }) {
         </>
       ) : (
         <>
-          <CallLabel call={quiz.call ?? ''} />：<RichText text={quiz.answer} />
+          <CallLabel call={quiz.call ?? ''} />{P.colon}<RichText text={quiz.answer} />
         </>
       )}
     </span>

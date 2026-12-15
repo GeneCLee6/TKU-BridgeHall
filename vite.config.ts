@@ -86,7 +86,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./tests/setup.ts'],
+    setupFiles: ['./tests/lang.ts', './tests/setup.ts'],
     // 'Expand all' renders every convention at once, which is slow in jsdom as the handbook grows
     testTimeout: 15_000,
     projects: [

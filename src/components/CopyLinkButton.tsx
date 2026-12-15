@@ -2,6 +2,7 @@ import { Check, Link2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { strings } from '../strings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** Copies the absolute deep link for a convention or section */
 export function CopyLinkButton({ path, label }: { path: string; label: string }) {
@@ -27,7 +28,7 @@ export function CopyLinkButton({ path, label }: { path: string; label: string })
       <IconButton
         type="button"
         onClick={copy}
-        aria-label={`${strings.copyLink}：${label}`}
+        aria-label={`${strings.copyLink}${P.colon}${label}`}
         title={strings.copyLink}
         data-print="hide"
       >

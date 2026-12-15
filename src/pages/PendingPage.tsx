@@ -14,6 +14,7 @@ import { useContent } from '../state/ContentContext.tsx'
 import { strings } from '../strings.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { pendingText as t } from './pendingStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 待確認面板 (E8 e8-t06, e8-t07, e8-t08, AC-8.2). Every 待確認 note in the club's content (not a
@@ -81,11 +82,11 @@ function Pending() {
               {t.filterStatus}
               <Select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
                 <option value="all">
-                  {t.filterAll}（{rows.length}）
+                  {t.filterAll}{P.open}{rows.length}{P.close}
                 </option>
                 {counts.map(([s, n]) => (
                   <option key={s} value={s}>
-                    {t.status[s]}（{n}）
+                    {t.status[s]}{P.open}{n}{P.close}
                   </option>
                 ))}
               </Select>
@@ -137,7 +138,7 @@ function Pending() {
                     <Question>{m.text}</Question>
                     {m.resolution && (
                       <Muted>
-                        {t.resolution}：{m.resolution}
+                        {t.resolution}{P.colon}{m.resolution}
                       </Muted>
                     )}
                     <Muted>{t.closedBy(m.closedBy ?? m.updatedBy, formatDateTime(m.closedAt ?? m.updatedAt), m.closedVersion)}</Muted>
@@ -200,7 +201,7 @@ function PendingCard({
         <Row>
           <Button type="button" $small $variant="ghost" aria-expanded={editing} onClick={onEdit}>
             {t.edit}
-            <span className="visually-hidden">：{where}</span>
+            <span className="visually-hidden">{P.colon}{where}</span>
           </Button>
         </Row>
       )}

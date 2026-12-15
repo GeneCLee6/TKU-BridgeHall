@@ -12,8 +12,10 @@ import { mentionParts, recordUrl } from '../lib/forumPosts.ts'
 import { blockText, conventionPath, findSectionPath, sectionPath } from '../lib/sections.ts'
 import { useContent, useConvention } from '../state/ContentContext.tsx'
 import type { Section } from '../types/convention.ts'
-import { forumStrings as t } from './forumStrings.ts'
+import { forumStrings as t } from './forumStrings.ts'
+
 import { boardStrings } from '../components/board/boardStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /** Signed addresses of uploaded pictures, by key; they are short-lived, so fetched with each read */
 export type PostFiles = Record<string, { url: string; thumbUrl?: string }>
@@ -80,7 +82,7 @@ export function RefBlock({ slug, sectionId }: { slug: string; sectionId?: string
   if (!meta || missing)
     return (
       <Quote as="p">
-        {t.ref}：{t.refMissing(slug)}
+        {t.ref}{P.colon}{t.refMissing(slug)}
       </Quote>
     )
   const path = sectionId ? findSectionPath(convention ?? meta, sectionId) : []
@@ -92,7 +94,7 @@ export function RefBlock({ slug, sectionId }: { slug: string; sectionId?: string
   return (
     <Quote>
       <Link to={href}>
-        {t.ref}：{titles.join(' › ')}
+        {t.ref}{P.colon}{titles.join(' › ')}
       </Link>
       {first ? <Excerpt>{first}</Excerpt> : !convention && <Excerpt>{t.refLoading}</Excerpt>}
     </Quote>

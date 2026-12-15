@@ -53,6 +53,7 @@ import { Frame, Gate } from './Frame.tsx'
 import { WithSectionNav } from '../components/SectionNav.tsx'
 import { HandConditionsForm } from './HandConditionsForm.tsx'
 import { tableReport as t } from './tableReportStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 牌桌整合 (/integrations/table, E7 e7-t03 e7-t04, AC-7.2): an editor picks a system profile; the
@@ -319,7 +320,7 @@ function Report() {
             {missing.length > 0 && (
               <details>
                 <summary>
-                  {t.missingTitle}（{t.rows(missing.length)}）
+                  {t.missingTitle}{P.open}{t.rows(missing.length)}{P.close}
                 </summary>
                 <Muted>{t.missingIntro}</Muted>
                 <MismatchTable rows={missing} conventionName={conventionName} />
@@ -363,7 +364,7 @@ function Report() {
                           <Button
                             type="button"
                             $small
-                            aria-label={`${t.edit}：${conventionName(f.ref.slug)} ${f.rules.map((r) => callText(r.call)).join('/')}`}
+                            aria-label={`${t.edit}${P.colon}${conventionName(f.ref.slug)} ${f.rules.map((r) => callText(r.call)).join('/')}`}
                             onClick={() => setOpen(`f${i}`)}
                           >
                             {t.edit}
@@ -386,7 +387,7 @@ function Report() {
             {unresolvedByReason(spec).map(({ reason, rows }) => (
               <details key={reason}>
                 <summary>
-                  {t.reason[reason]}（{t.rows(rows.length)}）
+                  {t.reason[reason]}{P.open}{t.rows(rows.length)}{P.close}
                 </summary>
                 <TableScroll>
                   <Table>
@@ -423,7 +424,7 @@ function Report() {
                                     <Button
                                       type="button"
                                       $small
-                                      aria-label={`${t.fill}：${conventionName(u.ref.slug)} ${formatCall(u.call)}`}
+                                      aria-label={`${t.fill}${P.colon}${conventionName(u.ref.slug)} ${formatCall(u.call)}`}
                                       onClick={() => setOpen(`u${reason}${i}`)}
                                     >
                                       {t.fill}
@@ -482,7 +483,7 @@ function MismatchTable({
               <td>{m.rule.text}</td>
               <td>{showsText(m.rule.shows)}</td>
               <td>{m.robot ? m.robot.text : t.noRule}</td>
-              <td>{m.fields.map((f) => t.field[f]).join('、')}</td>
+              <td>{m.fields.map((f) => t.field[f]).join(P.list)}</td>
             </tr>
           ))}
         </tbody>
@@ -507,7 +508,7 @@ function auctionText(after: string): string {
   return after
     .split(' ')
     .map((token) =>
-      token.startsWith('(') ? `（${callText(token.slice(1, -1))}）` : callText(token),
+      token.startsWith('(') ? `${P.open}${callText(token.slice(1, -1))}${P.close}` : callText(token),
     )
     .join(' ')
 }

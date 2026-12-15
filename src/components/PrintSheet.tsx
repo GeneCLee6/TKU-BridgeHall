@@ -6,6 +6,7 @@ import { useProfiles } from '../state/ProfileContext.tsx'
 import { strings } from '../strings.ts'
 import { printColors as ink } from '../styles/tokens.ts'
 import type { Category, ConventionMeta } from '../types/convention.ts'
+import { lang } from '../lib/i18n.ts'
 
 /**
  * Print v2 (e9-t10, DESIGN-V2.md §8): a book page in black and white, with a running head
@@ -45,7 +46,7 @@ p, li { orphans: 3; widows: 3; }
 [data-print-only] { display: block !important; }
 `
 
-const head = (name: string) => cssString(pageStrings.print.head(strings.appNameZh, name))
+const head = (name: string) => cssString(pageStrings.print.head(strings.appName, name))
 
 /** One convention on its page: its name heads every printed page */
 export function PrintConventionStyle({ name }: { name: string }) {
@@ -84,8 +85,8 @@ export function PrintBook({ categories, conventions }: { categories: Category[];
       <Front hidden data-print-only>
         <Cover>
           <p>{pageStrings.print.club}</p>
-          <h1>{strings.appNameZh}</h1>
-          <p lang="en">{strings.appNameEn}</p>
+          <h1>{strings.appName}</h1>
+          {lang !== 'en' && <p lang="en">{strings.appNameEn}</p>}
           <h2>{pageStrings.print.book}</h2>
           <p>{pageStrings.print.profile(profile)}</p>
           <p>{pageStrings.print.printed(today())}</p>

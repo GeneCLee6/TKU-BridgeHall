@@ -7,6 +7,7 @@ import type { ClubMember, ProfileAccess } from '../lib/api.ts'
 import { memberName } from '../lib/teams.ts'
 import { useProfiles } from '../state/ProfileContext.tsx'
 import { teamStrings as t } from './teamStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * The ways into a team's or partnership's profile (AC-2.4, AC-2.5): read the handbook with it
@@ -24,7 +25,7 @@ export function ProfileEntries({ profileId, name, access }: { profileId: string;
           type="button"
           $variant="primary"
           title={t.readHint}
-          aria-label={`${t.read}：${name}`}
+          aria-label={`${t.read}${P.colon}${name}`}
           onClick={() => {
             choose(profileId)
             navigate('/')
@@ -32,17 +33,17 @@ export function ProfileEntries({ profileId, name, access }: { profileId: string;
         >
           {t.read}
         </Button>
-        <Button as={Link} to={`/profiles/${id}/compare`} aria-label={`${t.compare}：${name}`} $small>
+        <Button as={Link} to={`/profiles/${id}/compare`} aria-label={`${t.compare}${P.colon}${name}`} $small>
           <GitCompare size={16} aria-hidden />
           {t.compare}
         </Button>
         {access?.edit && (
-          <Button as={Link} to={`/profiles/${id}/edit`} aria-label={`${t.edit}：${name}`} $small>
+          <Button as={Link} to={`/profiles/${id}/edit`} aria-label={`${t.edit}${P.colon}${name}`} $small>
             <Pencil size={16} aria-hidden />
             {t.edit}
           </Button>
         )}
-        <Button as={Link} to={`/cards/${id}`} aria-label={`${t.card}：${name}`} $small>
+        <Button as={Link} to={`/cards/${id}`} aria-label={`${t.card}${P.colon}${name}`} $small>
           <IdCard size={16} aria-hidden />
           {t.card}
         </Button>

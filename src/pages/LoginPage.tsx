@@ -126,6 +126,7 @@ export function LoginPage() {
         <Brand>
           <LogoMark size={56} />
           <h1>{title}</h1>
+          {strings.about && <About>{strings.about}</About>}
           <Muted>{intro}</Muted>
         </Brand>
         {oauthCode ? (
@@ -320,4 +321,12 @@ const ResetLinks = styled.span`
 const Footnote = styled(Muted)`
   text-align: center;
   font-size: 0.8125rem;
+`
+
+/** What the site is, for a visitor who arrives here first (English only, strings.about) */
+const About = styled.p`
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: ${({ theme }) => theme.colors.text};
 `

@@ -27,6 +27,7 @@ import type { Block } from '../types/convention.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { WithSectionNav } from '../components/SectionNav.tsx'
 import { profileCompare as t } from './profileCompareStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 與母制度集比較 (/profiles/:id/compare, E1 e1-t15, AC-1.7): what a system profile changes
@@ -352,7 +353,7 @@ function ChangeView({
                   <RichText text={meta.summary} />
                 </dd>
                 <dt>{t.tags}</dt>
-                <dd>{meta.tags.length ? meta.tags.join('、') : t.noTags}</dd>
+                <dd>{meta.tags.length ? meta.tags.join(P.list) : t.noTags}</dd>
               </Facts>
             </Side>
           ))}
@@ -419,7 +420,7 @@ function ProblemText({
     case 'brokenOverride':
       return (
         <>
-          <strong>{t.problem.brokenOverride[p.missing]}</strong>：{t.overrideKind[p.override.kind]} ·{' '}
+          <strong>{t.problem.brokenOverride[p.missing]}</strong>{P.colon}{t.overrideKind[p.override.kind]} ·{' '}
           <Place slug={p.override.slug} override={p.override} missing={p.missing === 'convention'} name={name} />
           {p.override.kind === 'row' && (
             <>
@@ -432,7 +433,7 @@ function ProblemText({
     case 'brokenNote':
       return (
         <>
-          <strong>{t.problem.brokenNote[p.missing]}</strong>：
+          <strong>{t.problem.brokenNote[p.missing]}</strong>{P.colon}
           <Place slug={p.note.slug} missing={p.missing === 'convention'} name={name} sectionId={p.note.sectionId} /> ·{' '}
           {p.note.text}
         </>

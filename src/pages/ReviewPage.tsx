@@ -18,6 +18,7 @@ import type { Convention } from '../types/convention.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { articleEditStrings as a } from './articleEditStrings.ts'
 import { diffText as d, review as r } from './reviewStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 審核 (E8 e8-t04, AC-8.1, AC-8.3). /review lists every convention's draft, the ones sent for
@@ -84,13 +85,13 @@ function ReviewList() {
           group.list.length > 0 && (
             <Panel key={group.id} aria-labelledby={group.id}>
               <PanelTitle id={group.id}>
-                {group.title}（{group.list.length}）
+                {group.title}{P.open}{group.list.length}{P.close}
               </PanelTitle>
               <Cards>
                 {group.list.map((x) => (
                   <li key={x.to}>
                     <span>
-                      {x.article && <Muted as="span">{a.reviewArticles}・</Muted>}
+                      {x.article && <Muted as="span">{a.reviewArticles}{P.dot}</Muted>}
                       <Link to={x.to}>{x.title}</Link>
                     </span>
                     <Muted>
@@ -101,7 +102,7 @@ function ReviewList() {
                     {x.note && <Muted>{x.note}</Muted>}
                     {x.reviewedBy && x.reviewedAt && (
                       <Muted>
-                        {r.sentBack(x.reviewedBy, formatDateTime(x.reviewedAt))}：{x.reviewNote || r.sentBackNoReason}
+                        {r.sentBack(x.reviewedBy, formatDateTime(x.reviewedAt))}{P.colon}{x.reviewNote || r.sentBackNoReason}
                       </Muted>
                     )}
                   </li>
@@ -154,7 +155,7 @@ function ReviewDraft({ slug }: { slug: string }) {
   const before = published && !fetched.missing ? fetched.convention : null
   const diff = useMemo(() => (after && before !== undefined ? diffConventions(before, after) : null), [after, before])
   const name = after?.nameZh || content.bySlug(slug)?.nameZh || slug
-  usePageTitle(`${d.reviewTitle}：${name}`)
+  usePageTitle(`${d.reviewTitle}${P.colon}${name}`)
 
   const run = async (work: () => Promise<void>) => {
     setError('')
@@ -183,7 +184,7 @@ function ReviewDraft({ slug }: { slug: string }) {
         changedSections: changedSectionIds(before ?? null, draft.convention as Convention),
       })
       await content.reload()
-      navigate('/review', { state: { notice: `${name}：${r.published(entry.version)}` } })
+      navigate('/review', { state: { notice: `${name}${P.colon}${r.published(entry.version)}` } })
     })
   const reject = () =>
     run(async () => {
@@ -214,7 +215,7 @@ function ReviewDraft({ slug }: { slug: string }) {
     <>
       {back}
       <PageTitle>
-        {d.reviewTitle}：{name}
+        {d.reviewTitle}{P.colon}{name}
       </PageTitle>
       <Panel aria-labelledby="review-about">
         <PanelTitle id="review-about">{draft.status === 'in-review' ? r.stateInReview : r.stateDraft}</PanelTitle>
@@ -226,12 +227,12 @@ function ReviewDraft({ slug }: { slug: string }) {
           </Muted>
           {draft.note && (
             <Muted>
-              {d.draftNote}：{draft.note}
+              {d.draftNote}{P.colon}{draft.note}
             </Muted>
           )}
           {draft.reviewedBy && draft.reviewedAt && (
             <Muted>
-              {r.sentBack(draft.reviewedBy, formatDateTime(draft.reviewedAt))}：{draft.reviewNote || r.sentBackNoReason}
+              {r.sentBack(draft.reviewedBy, formatDateTime(draft.reviewedAt))}{P.colon}{draft.reviewNote || r.sentBackNoReason}
             </Muted>
           )}
           {stale && <ErrorText>{r.stale(draft.baseVersion, info.version)}</ErrorText>}
@@ -265,7 +266,7 @@ function ReviewDraft({ slug }: { slug: string }) {
       {reviewer ? (
         <Panel aria-labelledby="review-act">
           <PanelTitle id="review-act">
-            {r.publishDraft}／{r.reject}
+            {r.publishDraft}{P.slash}{r.reject}
           </PanelTitle>
           <Actions>
             <Field>

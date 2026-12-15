@@ -15,8 +15,10 @@ import {
   type Level,
 } from '../../types/convention.ts'
 import { Field, Input, Select } from '../ui.tsx'
-import { AutoTextArea } from './fields.tsx'
+import { AutoTextArea } from './fields.tsx'
+
 import { editorStrings } from './editorStrings.ts'
+import { punct as P } from '../../lib/i18n.ts'
 
 const t = editorStrings
 
@@ -41,8 +43,8 @@ export function MetaForm({
   onChange: (convention: Convention) => void
 }) {
   // Lists are typed as text and split on save, so a trailing 、 does not vanish while typing
-  const [aliases, setAliases] = useState((convention.aliases ?? []).join('、'))
-  const [tags, setTags] = useState(convention.tags.join('、'))
+  const [aliases, setAliases] = useState((convention.aliases ?? []).join(P.list))
+  const [tags, setTags] = useState(convention.tags.join(P.list))
   const set = (patch: Partial<Convention>) => onChange({ ...convention, ...patch })
   const prerequisites = convention.prerequisites ?? []
   const togglePrerequisite = (slug: string, on: boolean) => {

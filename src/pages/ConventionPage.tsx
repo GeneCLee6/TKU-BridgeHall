@@ -44,6 +44,7 @@ import type { ConventionKind, ConventionMeta } from '../types/convention.ts'
 import { usePreferences } from '../state/PreferencesContext.tsx'
 import { HomePage } from './HomePage.tsx'
 import { NotFound, useOnlineNote } from './HandbookShell.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 /** Wide enough for the 本頁 column beside the text (DESIGN-V2.md §4) */
 const wideQuery = `(min-width: ${layout.wideBreakpoint})`
@@ -239,7 +240,7 @@ export function ConventionPage() {
           <MetaRow>
             <KindLevel kind={convention.kind} level={convention.level} />
             {convention.tags.length > 0 && (
-              <TagList aria-label="標籤">
+              <TagList aria-label={strings.tags}>
                 {convention.tags.map((t) => (
                   <Tag key={t} label={t} />
                 ))}
@@ -296,10 +297,10 @@ export function ConventionPage() {
         <FollowButton key={convention.slug} slug={convention.slug} />
 
         <Source>
-          {strings.source}：{convention.source.title}
-          {convention.source.note && `（${convention.source.note}）`}・{strings.updated}：
+          {strings.source}{P.colon}{convention.source.title}
+          {convention.source.note && `${P.open}${convention.source.note}${P.close}`}{P.dot}{strings.updated}{P.colon}
           {convention.updated}
-          {online && `・${online}`}
+          {online && `${P.dot}${online}`}
         </Source>
 
         {(previous || next) && (

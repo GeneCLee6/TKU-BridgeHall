@@ -17,6 +17,7 @@ import { Frame, Gate } from './Frame.tsx'
 import { MyTeams } from './MyTeams.tsx'
 import { MyPathProgress } from './LearnPages.tsx'
 import { ContinueReading } from './ContinueReading.tsx'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 我的帳號: what this member may do here, their profile and avatar (shared with 淡江牌桌), their teams,
@@ -63,11 +64,11 @@ function AccountBody() {
           <PanelTitle>{user.profile?.displayName || user.username}</PanelTitle>
         </Who>
         <Muted>
-          {strings.me.permissions}：
+          {strings.me.permissions}{P.colon}
           {user.admin
             ? strings.me.admin
             : user.permissions.length
-              ? user.permissions.map((p) => strings.permission[p]).join('、')
+              ? user.permissions.map((p) => strings.permission[p]).join(P.list)
               : strings.me.none}
         </Muted>
         <Links>

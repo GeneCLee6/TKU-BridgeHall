@@ -874,7 +874,7 @@ export const errorText = (error: unknown) =>
     ? error.code === 'adminTwoFactorRequired'
       ? strings.auth.adminTwoFactorRequired
       : error.message
-    : '連不上伺服器，請確認網路後再試一次'
+    : strings.networkError
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -886,7 +886,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const data = await response.json().catch(() => ({}))
   if (!response.ok)
     throw new ApiError(
-      data.error ?? `伺服器回應 ${response.status}`,
+      data.error ?? strings.serverError(response.status),
       response.status,
       data.code ?? '',
       data.params ?? {},

@@ -2,6 +2,7 @@ import styled from 'styled-components'
 import { usePreferences } from '../state/PreferencesContext.tsx'
 import { strings } from '../strings.ts'
 import type { TextSize } from '../styles/tokens.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 const SIZES: TextSize[] = ['small', 'medium', 'large', 'xlarge']
 
@@ -21,7 +22,7 @@ export function TextSizeControl({ value, onChange }: { value?: TextSize; onChang
           type="button"
           $size={size}
           aria-pressed={textSize === size}
-          aria-label={`${strings.textSize}：${strings.textSizeNames[size]}`}
+          aria-label={`${strings.textSize}${P.colon}${strings.textSizeNames[size]}`}
           onClick={() => setTextSize(size)}
         >
           {strings.textSizeNames[size]}

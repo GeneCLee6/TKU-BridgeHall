@@ -1,9 +1,19 @@
 /** Call and suit helpers shared by the renderer and the search index. */
 
+import { pick } from './i18n.ts'
+
 export type SuitLetter = 'S' | 'H' | 'D' | 'C'
 
 export const SUIT_SYMBOL: Record<SuitLetter, string> = { S: '♠', H: '♥', D: '♦', C: '♣' }
-export const SUIT_NAME: Record<SuitLetter, string> = { S: '黑桃', H: '紅心', D: '方塊', C: '梅花' }
+/** Spoken names, in the interface's language (lib/i18n.ts) */
+export const SUIT_NAME: Record<SuitLetter, string> = pick(
+  { S: '黑桃', H: '紅心', D: '方塊', C: '梅花' },
+  { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' },
+)
+const LABELS = pick(
+  { notrump: '無王', double: '賭倍 X', redouble: '再賭倍 XX', dashes: '原文標示為 ---', open: '待決定的叫品' },
+  { notrump: 'no trumps', double: 'double X', redouble: 'redouble XX', dashes: 'written --- in the original', open: 'the call to decide' },
+)
 export const SYMBOL_TO_LETTER: Record<string, SuitLetter> = { '♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C' }
 
 export interface CallParts {
@@ -21,16 +31,16 @@ export function parseCall(call: string): CallParts {
   if (bid) {
     const level = bid[1]
     const strain = bid[2].toUpperCase()
-    if (strain === 'NT') return { text: `${level}NT`, label: `${level} 無王` }
+    if (strain === 'NT') return { text: `${level}NT`, label: `${level} ${LABELS.notrump}` }
     const suit = strain as SuitLetter
     return { text: level, suit, label: `${level} ${SUIT_NAME[suit]}` }
   }
   const upper = trimmed.toUpperCase()
   if (upper === 'P' || upper === 'PASS') return { text: 'Pass', label: 'Pass' }
-  if (upper === 'X') return { text: 'X', label: '賭倍 X' }
-  if (upper === 'XX') return { text: 'XX', label: '再賭倍 XX' }
-  if (/^-{2,}$/.test(trimmed)) return { text: '—', label: '原文標示為 ---' }
-  if (/^[?？]+$/.test(trimmed)) return { text: '?', label: '待決定的叫品' }
+  if (upper === 'X') return { text: 'X', label: LABELS.double }
+  if (upper === 'XX') return { text: 'XX', label: LABELS.redouble }
+  if (/^-{2,}$/.test(trimmed)) return { text: '—', label: LABELS.dashes }
+  if (/^[?？]+$/.test(trimmed)) return { text: '?', label: LABELS.open }
   return { text: trimmed, label: trimmed }
 }
 

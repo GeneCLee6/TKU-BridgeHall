@@ -26,6 +26,8 @@ import type { ConventionMeta, SectionOutline } from '../types/convention.ts'
 import { articleEditStrings as a } from './articleEditStrings.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { importStrings } from './importStrings.ts'
+import { strings } from '../strings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 const t = importStrings
 const PDF_MAX_MB = 20
@@ -209,7 +211,7 @@ function ImportBody() {
       const response = await fetch(withClub(url), { method: 'POST', body: form, signal: controller.signal })
       if (!response.ok || !response.body) {
         const data = await response.json().catch(() => ({}))
-        throw new ApiError(data.error ?? `伺服器回應 ${response.status}`, response.status, data.code)
+        throw new ApiError(data.error ?? strings.serverError(response.status), response.status, data.code)
       }
       // Sections of conventions, or blocks of articles, as a rough count of the progress
       const counted = articles ? /"kind"/g : /"parentId"/g
@@ -285,7 +287,7 @@ function ImportBody() {
           {source?.kind === 'text' && (
             <Details>
               <summary>
-                {t.extracted(source.text.length)}・{t.showText}
+                {t.extracted(source.text.length)}{P.dot}{t.showText}
               </summary>
               <Extract>{source.text}</Extract>
             </Details>
@@ -325,7 +327,7 @@ function ImportBody() {
           <PanelTitle id="import-result">{t.done(phase.result.items.length)}</PanelTitle>
           {phase.result.reviewNotes && (
             <Notice>
-              <strong>{t.notes}：</strong>
+              <strong>{t.notes}{P.colon}</strong>
               {phase.result.reviewNotes}
             </Notice>
           )}
@@ -335,9 +337,9 @@ function ImportBody() {
                 <div>
                   <strong>{item.convention.nameZh || item.convention.slug}</strong>
                   <Small>
-                    {item.replaces ? t.willReplace(content.bySlug(item.replaces)?.nameZh ?? item.replaces) : t.willAdd}・
+                    {item.replaces ? t.willReplace(content.bySlug(item.replaces)?.nameZh ?? item.replaces) : t.willAdd}{P.dot}
                     {categories.find((c) => c.id === item.convention.category)?.label}
-                    {item.problems.length > 0 && `・${t.problems(item.problems.length)}`}
+                    {item.problems.length > 0 && `${P.dot}${t.problems(item.problems.length)}`}
                   </Small>
                 </div>
                 <Button as={Link} to={editorPath('conventions', phase.draft.id, i, item.replaces)} $small $variant="primary">
@@ -354,7 +356,7 @@ function ImportBody() {
           <PanelTitle id="import-result">{a.importDone(phase.result.items.length)}</PanelTitle>
           {phase.result.reviewNotes && (
             <Notice>
-              <strong>{t.notes}：</strong>
+              <strong>{t.notes}{P.colon}</strong>
               {phase.result.reviewNotes}
             </Notice>
           )}
@@ -367,7 +369,7 @@ function ImportBody() {
                     {item.replaces
                       ? a.importWillReplace(library?.entries.find((e) => e.slug === item.replaces)?.meta?.title ?? item.replaces)
                       : a.importWillAdd}
-                    {item.problems.length > 0 && `・${t.problems(item.problems.length)}`}
+                    {item.problems.length > 0 && `${P.dot}${t.problems(item.problems.length)}`}
                   </Small>
                 </div>
                 <Button as={Link} to={editorPath('articles', phase.draft.id, i, item.replaces)} $small $variant="primary">

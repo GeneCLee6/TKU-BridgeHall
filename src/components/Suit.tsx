@@ -8,6 +8,7 @@ import {
   type SuitLetter,
 } from '../lib/calls.ts'
 import { GlossaryContext } from '../state/glossaryContext.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * A suit symbol. The glyph shape already tells suits apart, so colour is never the only cue;
@@ -34,7 +35,7 @@ const SuitGlyph = styled.span<{ $suit: SuitLetter }>`
 export function CallLabel({ call }: { call: string }) {
   const calls = splitCall(call)
   return (
-    <CallText title={calls.map((parts) => parts.label).join('、')}>
+    <CallText title={calls.map((parts) => parts.label).join(P.list)}>
       {calls.map((parts, i) => (
         <Fragment key={i}>
           {i > 0 && '/'}

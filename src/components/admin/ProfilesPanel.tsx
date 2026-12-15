@@ -6,6 +6,7 @@ import { strings } from '../../strings.ts'
 import { DataTable, TableScroll } from '../DataTable.tsx'
 import { GitCompare, Pencil } from 'lucide-react'
 import { Button, ErrorText, Muted, Panel, PanelTitle, Row } from '../ui.tsx'
+import { punct as P } from '../../lib/i18n.ts'
 
 /**
  * 制度集 on the admin page (e1-t14): every profile the editor may read, with links to edit it and
@@ -50,11 +51,11 @@ export function ProfilesPanel() {
                     <td>{strings.profiles.scopes[p.scope]}</td>
                     <td>
                       <Row>
-                        <Button as={Link} to={`/profiles/${encodeURIComponent(p.id)}/edit`} aria-label={`${t.edit}：${p.name}`} $small $variant="ghost">
+                        <Button as={Link} to={`/profiles/${encodeURIComponent(p.id)}/edit`} aria-label={`${t.edit}${P.colon}${p.name}`} $small $variant="ghost">
                           <Pencil size={16} aria-hidden />
                           {t.edit}
                         </Button>
-                        <Button as={Link} to={`/profiles/${encodeURIComponent(p.id)}/compare`} aria-label={`${t.compare}：${p.name}`} $small $variant="ghost">
+                        <Button as={Link} to={`/profiles/${encodeURIComponent(p.id)}/compare`} aria-label={`${t.compare}${P.colon}${p.name}`} $small $variant="ghost">
                           <GitCompare size={16} aria-hidden />
                           {t.compare}
                         </Button>

@@ -6,6 +6,7 @@ import { cardColors as c } from '../styles/tokens.ts'
 import { cellSummary, PAPER_WIDTH, type SlotInfo } from './describe.ts'
 import type { FilledCard } from './fill.ts'
 import type { CardBlock, CardCellsBlock, CardPage, CardTemplate } from './types.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * A convention card drawn like the official form (E3 e3-t05, DESIGN-V2.md §5.10): white paper,
@@ -428,7 +429,7 @@ function Slot({
         <SlotButton
           type="button"
           title={info.help?.text}
-          aria-label={`${info.label}：${cellSummary(info, cell, { checked: '✓', empty: '' }) || '—'}`}
+          aria-label={`${info.label}${P.colon}${cellSummary(info, cell, { checked: '✓', empty: '' }) || '—'}`}
           aria-pressed={selected === slot}
           onClick={() => onSelect(slot)}
           $center={!!tick}
@@ -437,7 +438,7 @@ function Slot({
         </SlotButton>
       )}
       {!extra && link && (
-        <SourceLink to={link.to} aria-label={`${labels.toSection}：${link.name}`} title={link.name} data-print="hide">
+        <SourceLink to={link.to} aria-label={`${labels.toSection}${P.colon}${link.name}`} title={link.name} data-print="hide">
           §
         </SourceLink>
       )}

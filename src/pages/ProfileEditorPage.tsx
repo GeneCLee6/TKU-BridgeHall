@@ -52,6 +52,7 @@ import { strings } from '../strings.ts'
 import type { Section } from '../types/convention.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { profileEdit as t } from './profileEditStrings.ts'
+import { punct as P } from '../lib/i18n.ts'
 
 /**
  * 編輯制度集 (/profiles/:id/edit, E1 e1-t14, AC-1.5 AC-1.6): which conventions the profile plays,
@@ -168,7 +169,7 @@ function Editor() {
     <>
       <PageTitle>{t.titleOf(profile.name)}</PageTitle>
       <Muted>
-        {strings.profiles.scopes[profile.scope]}・{parent ? t.parent(parent.name) : t.noParent}
+        {strings.profiles.scopes[profile.scope]}{P.dot}{parent ? t.parent(parent.name) : t.noParent}
       </Muted>
       <div>
         <Button as={Link} to={`/profiles/${encodeURIComponent(profile.id)}/compare`} $small>
@@ -460,7 +461,7 @@ function RowPanel({ input, base, onChange }: { input: ProfileInput; base: Resolv
               </span>
               {original.note && (
                 <span>
-                  {t.originalNote}：{original.note}
+                  {t.originalNote}{P.colon}{original.note}
                 </span>
               )}
             </Original>
@@ -517,7 +518,7 @@ function SectionPanel({ input, base, onChange }: { input: ProfileInput; base: Re
             {list.map((o) => (
               <li key={`${o.slug}/${o.sectionId}`}>
                 <span>
-                  {nameOf(base, o.slug)}・{titleOf(base, o.slug, o.sectionId)}
+                  {nameOf(base, o.slug)}{P.dot}{titleOf(base, o.slug, o.sectionId)}
                   {o.section.title !== titleOf(base, o.slug, o.sectionId) && ` → ${o.section.title}`}
                 </span>
                 <Row>
@@ -617,7 +618,7 @@ function NotesPanel({ input, base, onChange }: { input: ProfileInput; base: Reso
                 <div>
                   <strong>
                     {nameOf(base, note.slug)}
-                    {note.sectionId && `・${titleOf(base, note.slug, note.sectionId)}`}
+                    {note.sectionId && `${P.dot}${titleOf(base, note.slug, note.sectionId)}`}
                   </strong>
                   <NoteText>{note.text}</NoteText>
                   <Small>{t.noteBy(author(note.by), formatDateTime(note.at))}</Small>
@@ -651,7 +652,7 @@ function NotesPanel({ input, base, onChange }: { input: ProfileInput; base: Reso
         ) : (
           <Muted>
             {nameOf(base, draft.slug)}
-            {draft.sectionId && `・${titleOf(base, draft.slug, draft.sectionId)}`}
+            {draft.sectionId && `${P.dot}${titleOf(base, draft.slug, draft.sectionId)}`}
           </Muted>
         )}
         {draft.slug && (
