@@ -115,10 +115,6 @@ jobs:
 
       - name: New baselines, after a difference
         if: failure() && steps.compare.outcome == 'failure'
-        # The first run's dev server can outlive it in the container; Vite then refuses to start a
-        # second one on the same port, so this run uses whichever is listening (playwright.config.ts)
-        env:
-          PW_REUSE_SERVER: '1'
         run: npx playwright test visual --update-snapshots || true
 
       - uses: actions/upload-artifact@v7
