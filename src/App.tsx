@@ -12,13 +12,14 @@ import { ExpansionProvider } from './state/ExpansionContext.tsx'
 import { PreferencesProvider, usePreferences } from './state/PreferencesContext.tsx'
 import { ProfiledContent, ProfileProvider } from './state/ProfileContext.tsx'
 import { GlobalStyle } from './styles/GlobalStyle.ts'
+import { chunks, prefetchWhenIdle } from './routeChunks.ts'
 import { strings } from './strings.ts'
 
 // The reading pages with convention content; the home page stays free of the card code (e9-t04)
-const ConventionPage = lazy(() => import('./pages/ConventionPage.tsx').then((m) => ({ default: m.ConventionPage })))
-const BookPage = lazy(() => import('./pages/BookPage.tsx').then((m) => ({ default: m.BookPage })))
+const ConventionPage = lazy(() => chunks.convention().then((m) => ({ default: m.ConventionPage })))
+const BookPage = lazy(() => chunks.book().then((m) => ({ default: m.BookPage })))
 // 叢書 (E5 e5-t05): the shelves, or one article
-const Library = lazy(() => import('./pages/LibraryPage.tsx').then((m) => ({ default: m.Library })))
+const Library = lazy(() => chunks.library().then((m) => ({ default: m.Library })))
 // Only editors need these, so readers never download them
 const AdminPage = lazy(() => import('./pages/AdminPage.tsx').then((m) => ({ default: m.AdminPage })))
 const EditorPage = lazy(() => import('./pages/EditorPage.tsx').then((m) => ({ default: m.EditorPage })))
@@ -35,17 +36,17 @@ const ProfileComparePage = lazy(() =>
   import('./pages/ProfileComparePage.tsx').then((m) => ({ default: m.ProfileComparePage })),
 )
 // Teams and partnerships (e2-t05, e2-t06)
-const TeamsPage = lazy(() => import('./pages/TeamsPage.tsx').then((m) => ({ default: m.TeamsPage })))
-const TeamPage = lazy(() => import('./pages/TeamsPage.tsx').then((m) => ({ default: m.TeamPage })))
+const TeamsPage = lazy(() => chunks.teams().then((m) => ({ default: m.TeamsPage })))
+const TeamPage = lazy(() => chunks.teams().then((m) => ({ default: m.TeamPage })))
 const PairPage = lazy(() => import('./pages/PairPage.tsx').then((m) => ({ default: m.PairPage })))
 // 練習 (E6): the questions and the code that makes them load only here
-const PracticePage = lazy(() => import('./pages/PracticePage.tsx').then((m) => ({ default: m.PracticePage })))
+const PracticePage = lazy(() => chunks.practice().then((m) => ({ default: m.PracticePage })))
 const PracticeScoresPage = lazy(() =>
   import('./pages/PracticeScoresPage.tsx').then((m) => ({ default: m.PracticeScoresPage })),
 )
 const PracticeFixesPage = lazy(() => import('./pages/PracticeFixesPage.tsx').then((m) => ({ default: m.PracticeFixesPage })))
 // 學習路徑 (E4 e4-t09, e4-t12)
-const learn = () => import('./pages/LearnPages.tsx')
+const learn = chunks.learn
 const LearnIndexPage = lazy(() => learn().then((m) => ({ default: m.LearnIndexPage })))
 const PathPage = lazy(() => learn().then((m) => ({ default: m.PathPage })))
 const LessonPage = lazy(() => learn().then((m) => ({ default: m.LessonPage })))
@@ -59,7 +60,7 @@ const CardSnapshotPage = lazy(() =>
 )
 const TeamCardsPage = lazy(() => import('./pages/TeamCardsPage.tsx').then((m) => ({ default: m.TeamCardsPage })))
 const LoginPage = lazy(() => import('./pages/LoginPage.tsx').then((m) => ({ default: m.LoginPage })))
-const AccountPage = lazy(() => import('./pages/AccountPage.tsx').then((m) => ({ default: m.AccountPage })))
+const AccountPage = lazy(() => chunks.account().then((m) => ({ default: m.AccountPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx').then((m) => ({ default: m.SettingsPage })))
 // 問手冊 (E12): AI answers from the handbook's sections, with citations
 const AskPage = lazy(() => import('./pages/AskPage.tsx').then((m) => ({ default: m.AskPage })))
@@ -73,7 +74,7 @@ const GlossaryEditorPage = lazy(() =>
   import('./glossary/GlossaryEditorPage.tsx').then((m) => ({ default: m.GlossaryEditorPage })),
 )
 // 討論區 (E11): the forum's frame and board pages (e11-t15), a post (e11-t14), the compose box (e11-t13)
-const forum = () => import('./forum/ForumPages.tsx')
+const forum = chunks.forum
 const ForumShell = lazy(() => forum().then((m) => ({ default: m.ForumShell })))
 const FeedPage = lazy(() => forum().then((m) => ({ default: m.FeedPage })))
 const ForumBoardPage = lazy(() => forum().then((m) => ({ default: m.BoardPage })))
@@ -102,6 +103,10 @@ const loading = <p role="status">{strings.loading}</p>
 function SignedIn() {
   const { user } = useAuth()
   const { pathname, search } = useLocation()
+  // Once signed in and the first page is up: the other sections' code, in idle time (routeChunks.ts)
+  useEffect(() => {
+    if (user) prefetchWhenIdle()
+  }, [user])
   if (user === undefined) return loading
   if (!user) {
     const here = pathname + search

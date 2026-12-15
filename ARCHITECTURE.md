@@ -525,6 +525,15 @@ interface Article { slug; title; authors: string[]; series; level?; summary; cov
 
 2026-10-22 加入舊講義（9 張卡片）後，DOM 由約 2.1 萬增為 3.2 萬個節點。同一台電腦、分頁在前景、等到所有卡片狀態改完為止：未加講義 展開 0.31～0.45 秒／收合 0.09～0.14 秒；加講義後 第一次展開 1.6 秒、之後約 0.6 秒，收合 0.2～0.4 秒。（量測時分頁若在背景，Chrome 會把 requestAnimationFrame 節流到約每秒一次，用「等兩個畫面」量會誤得到約 2 秒，要用 MessageChannel 輪詢狀態。）
 
+### 換頁（2026-12-15）
+
+換頁慢的原因不是畫面重算，而是**等**：每一區第一次打開先等它的 chunk，chunk 到了才開始問 Worker，之後每次進討論區、隊伍、學習、練習又把同樣的清單（社員、板面、路徑、成績…）重新問一遍（每次約 250 ms）。BrowserRouter 換頁在 transition 裡，舊頁面留著等新頁面，看起來就是「點了沒反應」。
+
+- **`lib/requestCache.ts`**：`lib/api.ts` 的 `request` 對 GET 先查這裡。只有 `RULES` 列的清單會留（各有 `fresh`／`stale` 時間）：新鮮的直接給（複本），過期但在 `stale` 內的先給舊的、背景再問（stale-while-revalidate）；討論區動態只留 20 秒且不給舊的。同時的呼叫共用一個請求；失敗不留。任何 POST／PUT／PATCH／DELETE、換社團或帳號都清空（`clearRequestCache`），開始於清空前的回應也不會寫回。測試每個案例前清空（`tests/setup.ts`）。
+- **`routeChunks.ts`**：各區的 `import()` 集中在這裡，`App.tsx` 的 `lazy()` 用同一組。頁首連結滑過、聚焦或觸控時（`SiteNav`）同時開始下載該區 chunk 與它第一個畫面要的清單（經過上面的快取，所以點下去時多半已經有了）；登入後瀏覽器閒置時依序預載各區 chunk（Save-Data 或 2G 不做）。
+
+量測（`vite preview`，CPU 降速 4 倍、模擬 6 Mbps／80 ms、每個 API 延遲 250 ms，桌機 1366×768；依序點頁首六區兩輪，三次取中位數，單位 ms）：換頁總時間 6153 → 2721；第一次進討論區 1547 → 629、隊伍 1102 → 191、練習 1071 → 516；第二輪練習 518 → 119、討論區 450 → 211、隊伍 429 → 129；第二輪的 API 呼叫 14 → 1。首頁 JS 135.4 → 136.6 kB（gzip）。
+
 ### 效能預算（e10-t03，AC-10.1）
 
 `npm run build` 之後跑 `npm run budget`（`scripts/check-budget.mjs`），印出一張表，超出預算時結束碼為 1（`npm run budget -- --no-fail` 只報告）。大小一律是 gzip（level 9）。

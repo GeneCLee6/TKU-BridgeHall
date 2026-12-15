@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
+import { clearRequestCache } from '../src/lib/requestCache.ts'
 
 /**
  * The built-in conventions come from the Worker (L0, e10-t20); here they are served as the Worker
@@ -29,6 +30,8 @@ vi.mock('../src/state/builtinSource.ts', async () => {
 export const READER = { id: 'reader', username: 'reader', admin: false, permissions: [] }
 
 beforeEach(() => {
+  // Each case stubs its own answers: none is kept from the case before (lib/requestCache.ts)
+  clearRequestCache()
   // As if they had signed in on this device before, so the pages render at once (AuthContext)
   try {
     window.localStorage.setItem('tku-bridgebook:me', JSON.stringify(READER))

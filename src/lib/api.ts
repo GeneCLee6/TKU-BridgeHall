@@ -10,7 +10,8 @@ import type { Convention, ConventionMeta, Section } from '../types/convention.ts
 import type { Term } from '../types/glossary.ts'
 import type { Profile } from './account.ts'
 import { strings } from '../strings.ts'
-import { clubHeaders } from './club.ts'
+import { clubHeaders, clubId } from './club.ts'
+import { cachedGet, clearRequestCache } from './requestCache.ts'
 import type { SpecShows, SystemSpec } from './systemSpec.ts'
 import type { AskLang, RagAnswerResponse, RagStatus } from './rag/types.ts'
 
@@ -876,7 +877,20 @@ export const errorText = (error: unknown) =>
       : error.message
     : strings.networkError
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/**
+ * Calls the Worker. A GET of a list several pages read (members, boards, paths…) is answered from
+ * a short-lived cache and shared while in flight (lib/requestCache.ts); any other method empties it.
+ */
+export function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? 'GET').toUpperCase()
+  if (method !== 'GET' && method !== 'HEAD') {
+    clearRequestCache()
+    return fetchJson<T>(path, init)
+  }
+  return cachedGet(path, clubId() ?? '', () => fetchJson<T>(path, init))
+}
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     credentials: 'same-origin',
     ...init,
