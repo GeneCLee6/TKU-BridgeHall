@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { AskLauncher } from './ask/AskLauncher.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary.tsx'
 import { UpdatePrompt } from './components/UpdatePrompt.tsx'
 import { analyticsOn, setAnalyticsConsent, trackPage } from './lib/analytics.ts'
@@ -112,6 +113,8 @@ function SignedIn() {
       <ProfileProvider>
         <ExpansionProvider>
           <Outlet />
+          {/* 問手冊 on every signed-in page (E12): the floating button and its panel */}
+          <AskLauncher />
         </ExpansionProvider>
       </ProfileProvider>
     </ContentProvider>

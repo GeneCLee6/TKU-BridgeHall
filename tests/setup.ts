@@ -48,6 +48,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   try {
     window.localStorage.clear()
+    window.sessionStorage.clear()
   } catch {
     // Storage can be unavailable; tests must not depend on it.
   }

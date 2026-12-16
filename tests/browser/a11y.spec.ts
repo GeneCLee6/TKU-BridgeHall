@@ -93,6 +93,28 @@ test.describe('axe', () => {
     await audit(page)
   })
 
+  // 問手冊's floating button and panel (E12, 2026-12-15), on a convention, light and dark
+  for (const [sizeName, size] of [
+    ['desktop', DESKTOP],
+    ['phone', PHONE],
+  ] as const)
+    for (const theme of ['light', 'dark'] as const)
+      test(`ask panel · ${sizeName} · ${theme}`, async ({ page }) => {
+        await open(page, '/c/fixture-alpha', size, { theme })
+        await page.route('**/api/rag', (route) =>
+          route.fulfill({ json: { configured: true, model: 'm', quota: { limit: 10, used: 3, remaining: 7 }, budgetSpent: false, maxQuestionLength: 300 } }),
+        )
+        await audit(page)
+        await page.getByRole('button', { name: /^開啟問手冊/ }).click()
+        const dialog = page.getByRole('dialog', { name: '問手冊' })
+        await expect(dialog.getByText('今天還剩 7 題（共 10 題）')).toBeVisible()
+        await expect(dialog.getByRole('textbox', { name: '你的問題' })).toBeFocused()
+        await audit(page)
+        await page.keyboard.press('Escape')
+        await expect(dialog).toHaveCount(0)
+        await expect(page.getByRole('button', { name: /^開啟問手冊/ })).toBeFocused()
+      })
+
   test('phone toolbar: the catalogue drawer and 閱讀設定', async ({ page }) => {
     await open(page, '/c/fixture-alpha', PHONE, { theme: 'light' })
     const toolbar = page.getByRole('navigation', { name: '工具列' })
