@@ -18,12 +18,13 @@ import { tableClient } from './table.ts'
  * Claude client.
  *
  *   GET  → RagStatus: is it configured, how many questions are left today
- *   POST { question, lang } → RagAnswerResponse
+ *   POST { question, lang, context? } → RagAnswerResponse (`context`: the convention open on the page)
  *
  * A question goes through, in order (each step can stop it, and the cheap ones come first):
  *   origin → signed-in member (the Worker says) → configured → valid question →
  *   answer cache (free) → retrieval (nothing found: free 「找不到」) →
- *   member's daily quota → site's daily budget → Claude (fixed prompt, max_tokens) →
+ *   member's daily quota (not again for a question already asked today, e.g. in the other
+ *   language after switching the interface) → site's daily budget → Claude (fixed prompt, max_tokens) →
  *   citations checked → spend recorded → answer cached.
  */
 
@@ -32,6 +33,9 @@ export const TOP_K = 6
 
 /** The Worker's club when a request names none (as the Worker does) */
 const DEFAULT_CLUB = 'tku'
+
+/** A convention's slug, as the page sends it for context */
+const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/
 
 /** Counters live two days: long enough to outlast the day they count */
 const COUNTER_TTL = 2 * 86_400
@@ -148,12 +152,13 @@ export async function handleRag(request: RagRequest, deps: RagDeps): Promise<Rag
 
   if (!config.apiKey) return fail(503, 'not_configured')
 
-  const body = request.body as { question?: unknown; lang?: unknown } | null
+  const body = request.body as { question?: unknown; lang?: unknown; context?: unknown } | null
   if (!body || typeof body !== 'object' || typeof body.question !== 'string') return fail(400, 'bad_request')
   const question = body.question.trim()
   if (!question) return fail(400, 'question_empty')
   if (question.length > MAX_QUESTION_CHARS) return fail(400, 'question_too_long')
   const lang = isAskLang(body.lang) ? body.lang : 'zh-TW'
+  const asked = typeof body.context === 'string' && SLUG.test(body.context) ? body.context : undefined
 
   let corpus
   try {
@@ -162,10 +167,14 @@ export async function handleRag(request: RagRequest, deps: RagDeps): Promise<Rag
     return fail(502, 'handbook_unavailable')
   }
 
+  // The page's convention counts only when the handbook has it
+  const context = asked && corpus.index.records.some((r) => r.slug === asked) ? asked : undefined
+
   const respond = async (cachedAnswer: CachedAnswer, extra: Partial<RagAnswerResponse> = {}): Promise<RagResult> => {
     const response: RagAnswerResponse = {
       ...cachedAnswer,
       cached: false,
+      repeat: false,
       usage: NO_USAGE,
       costUsd: 0,
       quota: await quota(),
@@ -175,25 +184,38 @@ export async function handleRag(request: RagRequest, deps: RagDeps): Promise<Rag
   }
 
   // The same question about the same content in the same language costs nothing the second time
-  const cacheKey = `rag:a:${sha([PROMPT_VERSION, config.model, lang, corpus.version, club, normaliseQuestion(question)].join('|'))}`
+  const normalised = normaliseQuestion(question)
+  const cacheKey = `rag:a:${sha([PROMPT_VERSION, config.model, lang, corpus.version, club, context ?? '', normalised].join('|'))}`
+  // Asked today by this member: the other language's answer will not use the quota again
+  const askedKey = `rag:asked:${day}:${club}:${member.id}:${sha(normalised)}`
   const hit = await store.get(cacheKey)
-  if (hit) return respond(JSON.parse(hit) as CachedAnswer, { cached: true })
+  if (hit) {
+    const cachedAnswer = JSON.parse(hit) as CachedAnswer
+    if (cachedAnswer.answer.kind === 'answered') await store.set(askedKey, '1', COUNTER_TTL)
+    return respond(cachedAnswer, { cached: true })
+  }
   const remember = async (answer: CachedAnswer) => {
     if (config.cacheTtlSeconds > 0) await store.set(cacheKey, JSON.stringify(answer), config.cacheTtlSeconds)
   }
 
   // Nothing in the handbook shares a word with the question: 「找不到」, without asking the model
-  const hits = retrieve(corpus.index, question, TOP_K)
+  const hits = retrieve(corpus.index, question, TOP_K, context)
   const nothing: CachedAnswer = { answer: { kind: 'not_found', reason: 'no_sources' }, sources: [], model: config.model }
   if (!hits.length) {
     await remember(nothing)
     return respond(nothing)
   }
 
-  // Only now does the question cost money: count it against the member's quota and the site's budget
-  const used = await store.incrBy(quotaKey, 1, COUNTER_TTL)
-  const refund = () => store.incrBy(quotaKey, -1, COUNTER_TTL)
-  if (used > config.userDailyLimit) {
+  // Only now does the question cost money: count it against the member's quota and the site's
+  // budget. A question this member already asked today (in either language, on any page) does
+  // not count again: switching the interface to the other language re-asks it, and that must not
+  // use the quota twice. The site's budget still applies, since it is another model call.
+  const repeat = Boolean(await store.get(askedKey))
+  const used = repeat ? Number((await store.get(quotaKey)) ?? 0) : await store.incrBy(quotaKey, 1, COUNTER_TTL)
+  const refund = async () => {
+    if (!repeat) await store.incrBy(quotaKey, -1, COUNTER_TTL)
+  }
+  if (!repeat && used > config.userDailyLimit) {
     await refund()
     return fail(429, 'quota_exceeded', { quota: await quota() })
   }
@@ -239,9 +261,10 @@ export async function handleRag(request: RagRequest, deps: RagDeps): Promise<Rag
 
   const cost = costUsd(config.model, result.usage)
   await store.incrBy(spendKey, Math.ceil(cost * 1_000_000), COUNTER_TTL)
+  if (!repeat) await store.set(askedKey, '1', COUNTER_TTL)
   const answer: ParsedAnswer =
     result.stopReason === 'refusal' ? { kind: 'not_found', reason: 'declined' } : parseAnswer(result.reply, sources.map((s) => s.n))
   const outcome: CachedAnswer = { answer, sources, model: config.model }
   await remember(outcome)
-  return respond(outcome, { usage: result.usage, costUsd: cost, quota: await quota(used) })
+  return respond(outcome, { usage: result.usage, costUsd: cost, quota: await quota(used), repeat })
 }

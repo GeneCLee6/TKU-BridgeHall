@@ -3,7 +3,7 @@
  * (api/_rag/), the page (pages/AskPage.tsx) and the eval script (scripts/rag-eval.ts). Pure types.
  */
 
-/** The answer's language: the page's toggle (askStrings) and the language the model answers in */
+/** The answer's language: the interface language (lib/i18n.ts), which the model answers in */
 export type AskLang = 'zh-TW' | 'en'
 export const ASK_LANGS: readonly AskLang[] = ['zh-TW', 'en']
 export const isAskLang = (value: unknown): value is AskLang => ASK_LANGS.includes(value as AskLang)
@@ -63,6 +63,11 @@ export interface RagAnswerResponse {
   sources: RagSource[]
   /** Served from the answer cache: it cost nothing and did not use the member's quota */
   cached: boolean
+  /**
+   * Asked by this member earlier today (e.g. in the other language, before switching the
+   * interface): a new answer, but it did not use the quota again
+   */
+  repeat: boolean
   model: string
   /** Zero when no model call was made (cached, or nothing retrieved) */
   usage: RagUsage

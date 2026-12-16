@@ -132,13 +132,20 @@ export function buildBm25Index(records: SearchRecord[]): Bm25Index {
 export const recordId = (record: Pick<SearchRecord, 'slug' | 'sectionId'>) =>
   record.sectionId ? `${record.slug}/${record.sectionId}` : record.slug
 
+/** How much a section of the convention the reader has open counts for, over the rest (`prefer`) */
+export const PREFER_FACTOR = 1.5
+
 /**
  * The `k` best records for a question, best first; empty when no term of the question occurs in the
  * handbook at all (then nothing is sent to the model: the answer is 「手冊裡找不到」 at no cost).
  * Records that are not conventions (articles, glossary terms: their slugs have a `/`) are skipped;
  * the index from the Worker has none, and M1 answers from the conventions only.
+ *
+ * `prefer` is the convention the reader has open (the Ask panel's page context): its sections that
+ * match at all count `PREFER_FACTOR` times as much, so a question asked on a convention leans on it,
+ * yet a clearly better match elsewhere still makes the list.
  */
-export function retrieve(index: Bm25Index, question: string, k = 6): RetrievalHit[] {
+export function retrieve(index: Bm25Index, question: string, k = 6, prefer?: string): RetrievalHit[] {
   const terms = [...new Set(tokenize(question))]
   if (!terms.length || !index.records.length) return []
   const n = index.records.length
@@ -155,7 +162,10 @@ export function retrieve(index: Bm25Index, question: string, k = 6): RetrievalHi
       const idf = Math.log(1 + (n - df + 0.5) / (df + 0.5))
       score += (idf * f * (K1 + 1)) / (f + K1 * (1 - B + (B * index.lengths[i]) / (index.averageLength || 1)))
     }
-    if (score > 0) hits.push({ record, score: record.legacy ? score * LEGACY_FACTOR : score })
+    if (score <= 0) return
+    if (record.legacy) score *= LEGACY_FACTOR
+    if (prefer && record.slug === prefer) score *= PREFER_FACTOR
+    hits.push({ record, score })
   })
   return hits.sort((a, b) => b.score - a.score).slice(0, k)
 }
