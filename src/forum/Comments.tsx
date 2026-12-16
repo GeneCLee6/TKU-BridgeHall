@@ -251,7 +251,8 @@ export function CommentSection({
     <Section aria-labelledby="comments-title">
       <h2 id="comments-title">
         {t.commentsTitle}
-        {post.commentCount > 0 && <Count aria-label={t.comments(post.commentCount)}>{post.commentCount}</Count>}
+        {post.commentCount > 0 && <Count aria-hidden>{post.commentCount}</Count>}
+        <Hidden> · {t.comments(post.commentCount)}</Hidden>
       </h2>
       {tops.map((top) => {
         const replies = comments.filter((c) => c.parentId === top.id)
@@ -328,6 +329,16 @@ const Section = styled.section`
     font-size: 1.0625rem;
     color: ${({ theme }) => theme.colors.primaryStrong};
   }
+`
+
+/** Read out but not shown: the badge is the number on screen */
+const Hidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 `
 
 /** How many comments, beside the heading (it said 「留言 · 3 則留言」 before) */
