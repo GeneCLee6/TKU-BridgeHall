@@ -825,12 +825,6 @@ const Box = styled.section`
     padding: 0;
     list-style: none;
   }
-  > ul > li {
-    display: grid;
-    gap: 2px;
-    padding: ${({ theme }) => theme.space(2)} 0;
-    border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  }
   > ul a {
     color: ${({ theme }) => theme.colors.text};
     font-weight: 500;

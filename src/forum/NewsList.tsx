@@ -71,7 +71,6 @@ const List = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid ${({ theme }) => theme.colors.border};
 
   li {
     display: flex;

@@ -124,6 +124,6 @@ export const intlLocale = lang === 'en' ? 'en-AU' : 'zh-TW'
 
 /** Punctuation that joins interface words: full-width in Chinese, spaced ASCII in English */
 export const punct = pick(
-  { colon: '：', open: '（', close: '）', list: '、', dot: '・', slash: '／', plus: '＋' },
-  { colon: ': ', open: ' (', close: ')', list: ', ', dot: ' · ', slash: ' / ', plus: ' + ' },
+  { colon: '：', open: '（', close: '）', list: '、', dot: '・', slash: '／', plus: '＋', sentence: '' },
+  { colon: ': ', open: ' (', close: ')', list: ', ', dot: ' · ', slash: ' / ', plus: ' + ', sentence: ' ' },
 )

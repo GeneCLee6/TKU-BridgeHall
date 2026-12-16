@@ -141,7 +141,8 @@ const Cards = styled.ul`
   padding: 0;
   list-style: none;
 
-  li {
+  /* Only the cards: the board's tag inside is an li too, and used to get a card's padding and border */
+  > li {
     display: flex;
     gap: ${({ theme }) => theme.space(3)};
     padding: ${({ theme }) => theme.space(3)} ${({ theme }) => theme.space(4)};
@@ -149,7 +150,7 @@ const Cards = styled.ul`
     border-radius: ${({ theme }) => theme.shape.panel};
     background: ${({ theme }) => theme.colors.surface};
   }
-  li > div {
+  > li > div {
     display: grid;
     gap: 2px;
     min-width: 0;

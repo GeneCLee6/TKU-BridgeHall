@@ -154,6 +154,7 @@ export function PracticePage() {
           <>
             <Muted>
               {stats.answered ? s.recordSummary(stats.rounds, stats.answered, percent(stats.right, stats.answered)) : s.recordNone}
+              {P.sentence}
               {records.where === 'account' ? s.keptInAccount : s.keptOnDevice}
             </Muted>
             {records.failed && <ErrorText role="alert">{s.recordFailed}</ErrorText>}
@@ -241,10 +242,10 @@ export function PracticePage() {
             <Conventions>
               <legend>{s.conventions}</legend>
               <Row>
-                <Button type="button" $small $variant="ghost" onClick={() => setChosen(new Set(askable.map((c) => c.slug)))}>
+                <Button type="button" $small onClick={() => setChosen(new Set(askable.map((c) => c.slug)))}>
                   {s.selectAll}
                 </Button>
-                <Button type="button" $small $variant="ghost" onClick={() => setChosen(new Set())}>
+                <Button type="button" $small onClick={() => setChosen(new Set())}>
                   {s.selectNone}
                 </Button>
               </Row>
@@ -555,7 +556,11 @@ const Settings = styled.div`
   margin-bottom: ${({ theme }) => theme.space(4)};
 `
 
+// The same height as the selects beside it, so the row's values line up
 const ProfileName = styled.span`
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
   font-size: 1rem;
   font-weight: 400;
 `

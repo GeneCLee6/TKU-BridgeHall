@@ -170,7 +170,7 @@ describe('the post page (e11-t14)', () => {
     fireEvent.click(screen.getByRole('button', { name: '送出' }))
     expect(await screen.findByText('謝謝！')).toBeInTheDocument()
     expect(sent('POST', '/api/forum/posts/p1/comments')[0].body).toEqual({ blocks: [{ kind: 'paragraph', text: '謝謝！' }] })
-    expect(screen.getByText('· 3 則留言')).toBeInTheDocument()
+    expect(screen.getByLabelText('3 則留言')).toHaveTextContent('3')
 
     const replies = screen.getByLabelText('1 則回覆')
     fireEvent.click(within(replies).getByRole('button', { name: '回覆' }))
