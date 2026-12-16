@@ -1,4 +1,5 @@
 import { List, ListTree, MessagesSquare, Search, SlidersHorizontal, UserRound } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, useMatch } from 'react-router-dom'
 import styled from 'styled-components'
 import { sendToolbarEvent, toolbarEvents } from '../lib/toolbar.ts'
@@ -25,6 +26,13 @@ export function MobileToolbar({
   search?: boolean | string
 }) {
   const { user } = useAuth()
+  // Floating things at the bottom (the Ask button, ask/AskLauncher.tsx) sit above the bar
+  useEffect(() => {
+    document.body.dataset.toolbar = 'on'
+    return () => {
+      delete document.body.dataset.toolbar
+    }
+  }, [])
   const onConvention = useMatch('/c/:slug/*')
   const onForum = useMatch('/forum/*')
 

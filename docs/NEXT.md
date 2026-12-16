@@ -80,6 +80,7 @@
 
 - **R1 問手冊 RAG-M1**（2026-12-14，E12）：`/ask` 頁與 `/api/rag`（橋館自己的 Vercel function，其他 `/api` 照舊轉牌桌）；BM25 檢索搜尋索引前 6 段、Claude Haiku 5.5 只根據那幾段回答並逐句引用、找不到就說；每人每日 20 題、全站每日 US$1、`max_tokens`、答案快取；`npm run rag-eval`（RAG 與整本基準）、20 題草稿（虛構特約）。**待擁有者**：Vercel 設 `ANTHROPIC_API_KEY`（可選 Upstash）、Anthropic Console 設花費上限、在 private 內容 repo 寫並核對正式評估題（RAG-M3）。
 - **PERF-1 換頁變快**（2026-12-15）：Worker 的共用清單有短時間快取並共用進行中的請求（`lib/requestCache.ts`，任何修改後清空），頁首連結滑過就預載該區程式與資料、登入後閒置時預載各區程式（`routeChunks.ts`）。量測與作法見 `ARCHITECTURE.md` §6.5「換頁」。
+- **R1b 問手冊：10 題、跟著介面語言、浮動面板**（2026-12-15）：每人每天 10 題（Vercel 若有設 `RAG_USER_DAILY_LIMIT` 要一起改）；沒有另外的回答語言切換，換介面語言後對話從 `sessionStorage` 讀回、每題用新語言再答一次，伺服器 `rag:asked:…` 讓同一題當天不再扣次數、仍受全站預算；右下角「問手冊」按鈕開面板（`src/ask/`，面板 lazy），在特約頁問時以那個特約為檢索參考（`context`）；`/ask` 與面板共用 `AskChat`。
 - **I18N-1 英文介面**（2026-12-15，擁有者在澳洲求職要英文版與作品集截圖）：全站介面（頁首、導覽、登入、搜尋、目錄、各頁框架、帳號選單、管理頁、空白與錯誤狀態、列印標籤）有繁中／English，`src/lib/i18n.ts`：`?lang=en`／`?lang=zh-TW`（存為讀者的選擇）> 已存的選擇 > 瀏覽器語言（zh* 用繁中，其他英文）；頁首 EN／中 切換後重新整理；`<html lang>`、分頁標題、manifest 跟著換；英文的品牌只寫 TKU BridgeHall，登入頁多一句社團手冊的英文說明。每個 `*Strings.ts` 保留中文 `…Zh` 與英文 `…En` 兩份（`localized()`，型別保證鍵一致，`tests/lib/i18n.test.ts` 再檢查鍵與英文裡沒有中文）。**沒有翻譯**：特約與文章內容、分類／叢書系列／討論區板面／學習路徑名稱（社團線上可改的資料）、制度卡表格（中華橋協的格式）、內容檢查與 Word 讀取的錯誤訊息、牌桌 Worker 回的錯誤訊息。元件測試以 `tests/lang.ts` 固定為中文。
 
 ## 2. 建議順序（為什麼這樣排）

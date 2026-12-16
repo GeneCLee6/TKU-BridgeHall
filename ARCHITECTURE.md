@@ -475,16 +475,18 @@ interface Article { slug; title; authors: string[]; series; level?; summary; cov
 - **開關**：讀者在個人設定「傳送匿名使用統計」（prefs 的 `analytics`：沒選過時不存這個欄位，跟預設，舊的 prefs 與測試照舊；預設開，瀏覽器有 `navigator.globalPrivacyControl` 或 `doNotTrack === '1'` 時預設關；「全部恢復預設」不動它）。關掉時佇列清空。社團層級的開關在管理頁（只有管理員，`PUT /api/book/analytics/settings`），關閉時牌桌丟掉收到的事件；前端不知道社團開關，照常送。
 - **管理頁**：「使用統計」（bookEdit 與管理員；`GET /api/book/analytics`）：每週活躍人數與瀏覽數兩張長條圖（各自的刻度，`colors.primary`，`aria-hidden`；同樣的數字在可展開的表格裡給螢幕閱讀器）、最近 28 天熱門特約（slug 用 `useContent().conventions` 轉成名稱，找不到就顯示 slug）、熱門搜尋、制度集切換次數、練習答題數與正確率。「錯誤回報」：最近 100 筆（`GET /api/book/errors`），時間、種類、訊息（有 stack 時展開）、次數、頁面、版本，「清空」（`DELETE`）。呼叫在 `lib/telemetryApi.ts`、文字在 `components/admin/telemetryStrings.ts`（都只在 lazy 的管理頁）；型別在 `lib/api.ts`，對拍在 `parity/table-types.ts`。
 
-### 4.11 問手冊（E12；`api/rag.ts`、`api/_rag/`、`src/lib/rag/`、`pages/AskPage.tsx`）
+### 4.11 問手冊（E12；`api/rag.ts`、`api/_rag/`、`src/lib/rag/`、`src/ask/`、`state/askSession.ts`、`pages/AskPage.tsx`）
 
 規格、成本估算與評估在 `docs/PRD/e12-handbook-qa.md`。
 
 - **為什麼 `/api/rag` 不轉給牌桌**：`api/rag.ts` 是這個網站自己的 Vercel function；Vercel 先找檔案系統（含 `api/` 的 function），找不到才套 `vercel.json` 的 rewrite，所以只有這一條 `/api` 留在橋館，其他照舊轉牌桌。開發時 `vite.config.ts` 的 `ragApi` middleware 在 proxy 之前用同一個 handler 回答。
 - **身分**：function 把瀏覽器的 cookie 與 `X-Club-Id` 轉給牌桌 `GET /api/me`（`api/_rag/table.ts`），401 就拒絕；帳號邏輯不重寫。手冊內容也用同一個 cookie 向牌桌拿（`/api/book/search-index`、`/api/book/manifest`、`/api/book/builtin/:slug`、`/api/book/content/:slug`），規則同搜尋框的 `mergeIndex`：線上隱藏的不用、線上改過或新增的用已發布的內容建紀錄。語料在 function 的記憶體存 5 分鐘（每個社團一份），回答依**社團版**，不依讀者的制度集。
 - **流程**（`api/_rag/handler.ts`，純函式，測試用假牌桌與 mock 的 Claude）：Origin → 社員 → 金鑰 → 問題（≤ 300 字）→ 答案快取 → BM25 前 6 段（`lib/rag/retrieve.ts`；0 段直接回找不到、不呼叫模型）→ 每人每日次數、全站每日預算 → 段落文字（`lib/rag/passages.ts`：叫品配意義、待確認）→ Claude（`api/_rag/claude.ts`，固定 system prompt、`max_tokens`、effort low）→ `parseAnswer` 檢查引用（沒有有效引用就當找不到）→ 記花費、存快取。
-- **儲存**（`api/_rag/store.ts`）：有 `UPSTASH_REDIS_REST_URL`／`UPSTASH_REDIS_REST_TOKEN`（或 Vercel KV 的 `KV_REST_API_URL`／`KV_REST_API_TOKEN`）時用 Upstash Redis（所有 instance 共用）；沒有時用記憶體（每個 instance 各自計數，冷啟動分散時可能超過上限）。key：`rag:q:<台灣日期>:<社團>:<帳號>`、`rag:spend:<台灣日期>`（微美元）、`rag:a:<雜湊>`（答案；雜湊含 prompt 版本、模型、語言、內容版本、社團、正規化後的問題）。
-- **環境變數**（Vercel，都沒有 `VITE_`）：`ANTHROPIC_API_KEY`（必要；沒有時回 `not_configured`）、`RAG_MODEL`（預設 `claude-haiku-5-5`）、`RAG_USER_DAILY_LIMIT`（20）、`RAG_DAILY_BUDGET_USD`（1）、`RAG_MAX_TOKENS`（1024）、`RAG_CACHE_TTL_SECONDS`（86400）、`RAG_ALLOWED_ORIGINS`、`TABLE_URL`。
+- **儲存**（`api/_rag/store.ts`）：有 `UPSTASH_REDIS_REST_URL`／`UPSTASH_REDIS_REST_TOKEN`（或 Vercel KV 的 `KV_REST_API_URL`／`KV_REST_API_TOKEN`）時用 Upstash Redis（所有 instance 共用）；沒有時用記憶體（每個 instance 各自計數，冷啟動分散時可能超過上限）。key：`rag:q:<台灣日期>:<社團>:<帳號>`、`rag:asked:<台灣日期>:<社團>:<帳號>:<問題雜湊>`（今天問過、換語言不再扣次數）、`rag:spend:<台灣日期>`（微美元）、`rag:a:<雜湊>`（答案；雜湊含 prompt 版本、模型、語言、內容版本、社團、頁面的特約、正規化後的問題）。
+- **環境變數**（Vercel，都沒有 `VITE_`）：`ANTHROPIC_API_KEY`（必要；沒有時回 `not_configured`）、`RAG_MODEL`（預設 `claude-haiku-5-5`）、`RAG_USER_DAILY_LIMIT`（10；2026-12-15 前是 20）、`RAG_DAILY_BUDGET_USD`（1）、`RAG_MAX_TOKENS`（1024）、`RAG_CACHE_TTL_SECONDS`（86400）、`RAG_ALLOWED_ORIGINS`、`TABLE_URL`。
 - **共用**：`src/lib/rag/` 是純函式（瀏覽器、function、評估腳本共用，所以量的就是上線的那一套）；`api/_rag/` 不 import `src/lib/api.ts`（那是瀏覽器程式），需要的牌桌欄位在 `table.ts` 另外宣告，`tests/api/rag.test.ts` 檢查它們是 `lib/api.ts` 型別的子集。`@anthropic-ai/sdk` 只在 `api/` 與 `scripts/`，不進網站的 bundle。
+- **介面**（2026-12-15）：登入後每一頁右下角有「問手冊」浮動按鈕（`ask/AskLauncher.tsx`，在主 bundle，只有按鈕；面板 `ask/AskPanel.tsx` 在第一次滑過、聚焦或按下時才載入）。電腦是右下角的對話框、手機是全螢幕；`role="dialog"`、`aria-modal`、Esc 關閉、Tab 留在面板裡、關閉後焦點回按鈕。對話（`ask/AskChat.tsx`）與 `/ask` 整頁共用，狀態在 `state/askSession.ts`（模組層級＋`sessionStorage`），換頁不會不見。在特約頁問時把那個特約的 slug 當 `context` 送出，檢索對那個特約的段落乘 1.5（`PREFER_FACTOR`）。引用點了開底下的頁面（手機會先關面板）。編輯器、發文頁（`/forum/new`）、`/ask` 本身不顯示按鈕；手機有底部工具列時按鈕往上移（`MobileToolbar` 在 `<body>` 設 `data-toolbar`）；頁尾多留 4.5rem，按鈕不會蓋住最後一行。
+- **回答語言＝介面語言**：沒有另外的「回答語言」切換。切換介面語言會重新載入頁面（lib/i18n.ts），對話從 `sessionStorage` 讀回，每一題沒有這個語言的答案就用這個語言再問一次（一題一題來）。伺服器看到 `rag:asked:…`（今天這個社員問過這一題，或從快取拿過有答案的這一題）就**不再扣次數**，但照樣檢查全站預算；檢索不看語言，所以引用的段落相同。回應的 `repeat: true` 讓介面說明「換語言重新回答不計次數」。
 - **評估**：`npm run rag-eval`（`scripts/rag-eval.ts`；`--retrieval-only` 不花錢、`--mode both` 加整本基準、`--content private --file …` 用真內容），報告在 `tmp/rag-eval/`。
 
 ## 5. UI 函式庫選擇

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { askStrings } from '../../src/pages/askStrings.ts'
 import { dictionaries, htmlLang, lang, langOfBrowser, resolveLang } from '../../src/lib/i18n.ts'
 
 // Every module with interface words: importing them registers their dictionaries (localized())
@@ -60,7 +59,6 @@ function* texts(value: unknown, path: string): Generator<[string, string]> {
 const CJK = /[\u4e00-\u9fff]/
 /** English copy that has to quote Chinese: the other language's own name, and text the parser reads */
 const CHINESE_ON_PURPOSE = new Set([
-  'askStrings.languageNames.zh-TW',
   'cardStrings.notesTitle.zh',
   'practiceStrings.fixesPage.bankReasons.noAuction',
   'strings.language',
@@ -69,7 +67,7 @@ const CHINESE_ON_PURPOSE = new Set([
 ])
 
 describe('dictionaries', () => {
-  const all: Record<string, { 'zh-TW': unknown; en: unknown }> = { ...dictionaries, askStrings: { 'zh-TW': askStrings['zh-TW'], en: askStrings.en } }
+  const all: Record<string, { 'zh-TW': unknown; en: unknown }> = dictionaries
 
   it('finds every strings module', () => {
     expect(Object.keys(modules).length).toBeGreaterThanOrEqual(25)

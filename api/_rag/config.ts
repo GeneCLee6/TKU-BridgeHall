@@ -6,11 +6,14 @@ import { DEFAULT_TABLE_URL } from './table.ts'
  * none reaches the browser. Only `ANTHROPIC_API_KEY` is required; without it the endpoint answers
  * `not_configured` and the page says so.
  */
+/** Questions per member per day when RAG_USER_DAILY_LIMIT is not set (20 until 2026-12-15) */
+export const DEFAULT_USER_DAILY_LIMIT = 10
+
 export interface RagConfig {
   apiKey: string
   /** RAG_MODEL, default claude-haiku-5-5 */
   model: string
-  /** RAG_USER_DAILY_LIMIT: questions per member per day (Taiwan time), default 20 */
+  /** RAG_USER_DAILY_LIMIT: questions per member per day (Taiwan time), default 10 */
   userDailyLimit: number
   /** RAG_DAILY_BUDGET_USD: the whole site's spend per day, default US$1 */
   dailyBudgetUsd: number
@@ -33,7 +36,7 @@ export function readConfig(env: Record<string, string | undefined>): RagConfig {
   return {
     apiKey: (env.ANTHROPIC_API_KEY ?? '').trim(),
     model: env.RAG_MODEL?.trim() || DEFAULT_MODEL,
-    userDailyLimit: Math.floor(number(env.RAG_USER_DAILY_LIMIT, 20, 0, 1000)),
+    userDailyLimit: Math.floor(number(env.RAG_USER_DAILY_LIMIT, DEFAULT_USER_DAILY_LIMIT, 0, 1000)),
     dailyBudgetUsd: number(env.RAG_DAILY_BUDGET_USD, 1, 0, 1000),
     maxTokens: Math.floor(number(env.RAG_MAX_TOKENS, 1024, 128, 4096)),
     cacheTtlSeconds: Math.floor(number(env.RAG_CACHE_TTL_SECONDS, 86_400, 0, 30 * 86_400)),
