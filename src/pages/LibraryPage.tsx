@@ -17,6 +17,7 @@ import type { ArticleMeta } from '../types/article.ts'
 import { levels, type Level } from '../types/convention.ts'
 import { ArticlePage } from './ArticlePage.tsx'
 import { PageBar } from './HandbookShell.tsx'
+import { localizeSeries } from '../lib/seriesStrings.ts'
 
 const s = libraryStrings
 
@@ -54,7 +55,7 @@ export function LibraryPage() {
   useEffect(load, [load, user?.id])
 
   const articles = useMemo(() => list?.entries.flatMap((e) => (e.meta ? [e.meta] : [])) ?? [], [list])
-  const series = useMemo(() => resolveSeries(list?.series.series), [list])
+  const series = useMemo(() => resolveSeries(list?.series.series).map(localizeSeries), [list])
   const search = useMemo(() => (list ? searchRecords(articleRecords(list)) : () => []), [list])
 
   const filter: ShelfFilter = {

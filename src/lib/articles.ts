@@ -6,6 +6,7 @@ import { blockProblems, emptyBlock, isObject, isString, isStrings, optionalLevel
 import { blockText } from './sections.ts'
 import { licenses, type Article, type ArticleBlock, type License } from '../types/article.ts'
 import type { Block } from '../types/convention.ts'
+import { pick } from './i18n.ts'
 
 /**
  * Articles (E5 e5-t01): the checks, the tidying and the search text, the same as lib/content.ts does
@@ -28,62 +29,62 @@ const isArticleOnly = (b: { kind?: unknown }): b is Exclude<ArticleBlock, Block>
  * empty, but each card is held once, at most thirteen to a seat, and there is at least one
  */
 function dealBlockProblems(deal: unknown): string[] {
-  if (!isObject(deal) || !isObject(deal.hands)) return ['牌例要有四家的牌']
+  if (!isObject(deal) || !isObject(deal.hands)) return [pick('牌例要有四家的牌', 'A deal needs all four hands')]
   const problems: string[] = []
-  if (!isSeat(deal.dealer)) problems.push('牌例要有發牌者')
-  if (!VULNERABILITIES.includes(deal.vul as never)) problems.push('牌例的身價不存在')
+  if (!isSeat(deal.dealer)) problems.push(pick('牌例要有發牌者', 'A deal needs a dealer'))
+  if (!VULNERABILITIES.includes(deal.vul as never)) problems.push(pick('牌例的身價不存在', 'No such vulnerability for the deal'))
   const seen = new Set<Card>()
   for (const seat of SEATS) {
     const cards = deal.hands[seat] ?? []
     if (!Array.isArray(cards) || cards.length > 13) {
-      problems.push('牌例每家最多 13 張牌')
+      problems.push(pick('牌例每家最多 13 張牌', 'Each hand of a deal has at most 13 cards'))
       continue
     }
     for (const card of cards as unknown[]) {
-      if (!isCard(card)) problems.push(`牌例有不認得的牌：${String(card)}`)
-      else if (seen.has(card)) problems.push(`牌例的 ${card} 出現了兩次`)
+      if (!isCard(card)) problems.push(pick(`牌例有不認得的牌：${String(card)}`, `The deal has an unknown card: ${String(card)}`))
+      else if (seen.has(card)) problems.push(pick(`牌例的 ${card} 出現了兩次`, `${card} appears twice in the deal`))
       else seen.add(card)
     }
   }
-  if (!seen.size) problems.push('牌例要至少有一張牌')
+  if (!seen.size) problems.push(pick('牌例要至少有一張牌', 'A deal needs at least one card'))
   return problems
 }
 
-const captionProblems = (caption: unknown) => (optionalString(caption) ? [] : ['說明要是文字'])
+const captionProblems = (caption: unknown) => (optionalString(caption) ? [] : [pick('說明要是文字', 'The caption must be text')])
 
 /** Why a value is not an article block, worded for editors; empty when it is one */
 export function articleBlockProblems(b: unknown, where: string): string[] {
   if (!isObject(b) || !isArticleOnly(b)) return blockProblems(b, where)
   switch (b.kind) {
     case 'heading':
-      return (b.level === 2 || b.level === 3) && isString(b.text) ? [] : [`${where}：小標題要有層級（2 或 3）與文字`]
+      return (b.level === 2 || b.level === 3) && isString(b.text) ? [] : [pick(`${where}：小標題要有層級（2 或 3）與文字`, `${where}: a heading needs a level (2 or 3) and text`)]
     case 'quote':
-      return isString(b.text) && optionalString(b.cite) ? [] : [`${where}：引文格式不正確`]
+      return isString(b.text) && optionalString(b.cite) ? [] : [pick(`${where}：引文格式不正確`, `${where}: a quote is malformed`)]
     case 'image':
-      return isPictureKey(b.src) && isString(b.alt) && optionalString(b.caption) ? [] : [`${where}：圖片要是上傳的檔案，並有替代文字`]
+      return isPictureKey(b.src) && isString(b.alt) && optionalString(b.caption) ? [] : [pick(`${where}：圖片要是上傳的檔案，並有替代文字`, `${where}: a picture must be an uploaded file with alt text`)]
     case 'deal':
       return [...dealBlockProblems(b.deal), ...captionProblems(b.caption)].map((p) => `${where}：${p}`)
     case 'play':
-      return [...playProblems(b.contract, b.declarer, b.tricks), ...captionProblems(b.caption)].map((p) => `${where}：出牌過程：${p}`)
+      return [...playProblems(b.contract, b.declarer, b.tricks), ...captionProblems(b.caption)].map((p) => pick(`${where}：出牌過程：${p}`, `${where}: play: ${p}`))
   }
 }
 
 /** Why a value cannot be shown as an article, worded for editors; empty when it can */
 export function articleProblems(value: unknown): string[] {
-  if (!isObject(value)) return ['不是一篇文章']
+  if (!isObject(value)) return [pick('不是一篇文章', 'Not an article')]
   const problems: string[] = []
-  if (!isString(value.slug) || !SLUG_PATTERN.test(value.slug)) problems.push('網址代稱只能用小寫英文、數字與連字號')
+  if (!isString(value.slug) || !SLUG_PATTERN.test(value.slug)) problems.push(pick('網址代稱只能用小寫英文、數字與連字號', 'The URL name may only use lower-case letters, digits and hyphens'))
   if (!isString(value.title) || !value.title.trim() || value.title.length > ARTICLE_TITLE_MAX)
-    problems.push(`標題要有 1 到 ${ARTICLE_TITLE_MAX} 個字`)
-  if (!isStrings(value.authors)) problems.push('作者要是文字清單')
-  if (!isString(value.series)) problems.push('缺少系列')
-  if (!optionalLevel(value.level)) problems.push('程度不存在')
-  if (!isString(value.summary)) problems.push('缺少摘要')
-  if (!isString(value.published) || !isString(value.updated)) problems.push('缺少發布與更新日期')
-  if (!licenses.includes(value.license as License)) problems.push('授權不存在')
-  if (value.cover !== undefined && !isPictureKey(value.cover)) problems.push('封面要是上傳的圖片')
-  if (!Array.isArray(value.blocks)) return [...problems, '缺少內容']
-  value.blocks.forEach((b, i) => problems.push(...articleBlockProblems(b, `第 ${i + 1} 個區塊`)))
+    problems.push(pick(`標題要有 1 到 ${ARTICLE_TITLE_MAX} 個字`, `The title needs 1 to ${ARTICLE_TITLE_MAX} characters`))
+  if (!isStrings(value.authors)) problems.push(pick('作者要是文字清單', 'Authors must be a list of names'))
+  if (!isString(value.series)) problems.push(pick('缺少系列', 'The series is missing'))
+  if (!optionalLevel(value.level)) problems.push(pick('程度不存在', 'No such level'))
+  if (!isString(value.summary)) problems.push(pick('缺少摘要', 'The summary is missing'))
+  if (!isString(value.published) || !isString(value.updated)) problems.push(pick('缺少發布與更新日期', 'The published and updated dates are missing'))
+  if (!licenses.includes(value.license as License)) problems.push(pick('授權不存在', 'No such licence'))
+  if (value.cover !== undefined && !isPictureKey(value.cover)) problems.push(pick('封面要是上傳的圖片', 'The cover must be an uploaded picture'))
+  if (!Array.isArray(value.blocks)) return [...problems, pick('缺少內容', 'There is no content')]
+  value.blocks.forEach((b, i) => problems.push(...articleBlockProblems(b, pick(`第 ${i + 1} 個區塊`, `block ${i + 1}`))))
   return problems
 }
 
@@ -93,7 +94,7 @@ export function onlineArticle(entry: ArticleEntry): { article: Article | null } 
   const problems = articleProblems(entry.article)
   if (problems.length) return { problem: problems[0] }
   const article = entry.article as Article
-  return article.slug === entry.slug ? { article } : { problem: '網址代稱不符' }
+  return article.slug === entry.slug ? { article } : { problem: pick('網址代稱不符', 'The URL name does not match') }
 }
 
 function emptyArticleBlock(b: ArticleBlock) {

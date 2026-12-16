@@ -264,6 +264,7 @@ export const ctcbaSimpleDefence: CardBlock[] = [
 export const ctcbaSimple: CardTemplate = {
   id: 'ctcba-simple',
   name: '簡易制度卡（非橋士組用）單面',
+  nameEn: 'CTCBA simple card (non-expert), one-sided',
   year: 2021,
   publisher: '中華民國橋藝協會',
   paper: 'A4-landscape',

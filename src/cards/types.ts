@@ -18,6 +18,8 @@ export interface CardTemplate {
   /** Name as printed on the form */
   name: string
   nameZh?: string
+  /** The English name when `name` is not English (the CTCBA cards), for the English interface */
+  nameEn?: string
   /** Form version as printed (e.g. WBF "2.19"); the year is the edition the file follows */
   version?: string
   year: number

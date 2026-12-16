@@ -1,3 +1,4 @@
+import { pick } from './i18n.ts'
 /**
  * Reads the Claude Messages API's server-sent events, which the import upload passes through
  * unchanged, and collects the reply. Text from every text block is joined: with a refusal
@@ -85,7 +86,7 @@ export async function readReply(
       }
       case 'error': {
         const error = event.error as { message?: string } | undefined
-        throw new StreamError(error?.message ?? 'AI 服務中斷')
+        throw new StreamError(error?.message ?? pick('AI 服務中斷', 'The AI service stopped'))
       }
     }
   }

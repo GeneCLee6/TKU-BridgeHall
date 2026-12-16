@@ -7,6 +7,7 @@
  */
 
 import type { Convention, RowConditions, Section } from '../types/convention.ts'
+import { pick } from './i18n.ts'
 import {
   SPEC_ANY,
   auctionPatterns,
@@ -164,11 +165,11 @@ export function conditionsFrom(draft: ConditionsDraft): { conditions: RowConditi
   }
   const conditions: RowConditions = {}
   const hcp = read(draft.hcp)
-  if (hcp === 'bad') return { problem: '點力要填整數' }
+  if (hcp === 'bad') return { problem: pick('點力要填整數', 'Points must be a whole number') }
   if (hcp) conditions.hcp = hcp
   for (const suit of SUITS) {
     const len = read(draft.len[suit])
-    if (len === 'bad') return { problem: '張數要填整數' }
+    if (len === 'bad') return { problem: pick('張數要填整數', 'Lengths must be whole numbers') }
     if (len) conditions.len = { ...conditions.len, [suit]: len }
   }
   if (draft.forcing) conditions.forcing = draft.forcing

@@ -5,6 +5,8 @@ export const references: Reference[] = [
   {
     title: '牌張組合最佳打法',
     description: 'Bridge Hands：各種牌張組合成功機率最高的打法',
+    titleEn: 'Suit combinations',
+    descriptionEn: 'Bridge Hands: the best way to play each suit combination',
     url: 'https://www.bridgehands.com/S/Suit_Combinations.htm',
   },
 ]

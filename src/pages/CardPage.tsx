@@ -24,6 +24,7 @@ import { cardColors, layout, mobile } from '../styles/tokens.ts'
 import { CardTabs, CardVersions, PdfDownload, WordDownload } from './CardOutputs.tsx'
 import { CTCBA_CARDS_URL, cardStrings as t } from './cardStrings.ts'
 import { Frame } from './Frame.tsx'
+import { templateName } from '../cards/templateName.ts'
 
 /**
  * 制度卡 (/cards/:profileId/:templateId, E3 e3-t05–t07): a system profile's convention card,
@@ -117,7 +118,7 @@ function Card({ profileId, template, form }: { profileId: string; template: Card
   }, [template, resolution, own, form])
   const slots = useMemo(() => describeSlots(template), [template])
   const formOf = form === undefined ? undefined : forms.find((f) => f.template.id === template.id && f.convention.slug === form)
-  const name = formOf ? t.bsc.tab(template.nameZh ?? template.name, formOf.convention.nameZh) : (template.nameZh ?? template.name)
+  const name = formOf ? t.bsc.tab(templateName(template), formOf.convention.nameZh) : (templateName(template))
   usePageTitle(profile ? t.pageTitle(profile.name, name) : t.title)
 
   // Edits are kept per profile: switching templates keeps them; only the card's own ids count here
@@ -162,7 +163,7 @@ function Card({ profileId, template, form }: { profileId: string; template: Card
       to={(key) => `/cards/${encodeURIComponent(profile.id)}/${key}`}
       forms={forms.map((f) => ({
         key: `${f.template.id}/${f.convention.slug}`,
-        label: t.bsc.tab(f.template.nameZh ?? f.template.name, f.convention.nameZh),
+        label: t.bsc.tab(templateName(f.template), f.convention.nameZh),
       }))}
     />
   )
@@ -173,7 +174,7 @@ function Card({ profileId, template, form }: { profileId: string; template: Card
           {t.title} · {profile.name}
         </h1>
         {tabs}
-        <Muted role="status">{t.bsc.none(template.nameZh ?? template.name)}</Muted>
+        <Muted role="status">{t.bsc.none(templateName(template))}</Muted>
         <Muted>
           <a href={CTCBA_CARDS_URL} target="_blank" rel="noreferrer">
             {t.bsc.policy}
@@ -250,7 +251,7 @@ function Card({ profileId, template, form }: { profileId: string; template: Card
         </Controls>
         {formOf ? (
           <>
-            <Muted>{t.bsc.intro(formOf.convention.nameZh, template.nameZh ?? template.name)}</Muted>
+            <Muted>{t.bsc.intro(formOf.convention.nameZh, templateName(template))}</Muted>
             <Muted>
               <a href={CTCBA_CARDS_URL} target="_blank" rel="noreferrer">
                 {t.bsc.policy}

@@ -1,7 +1,6 @@
-import { ApiError, request, send, TABLE_SITE } from './api.ts'
+import { ApiError, request, send, serverMessage, TABLE_SITE } from './api.ts'
 import type { FileTicket, UploadedFile } from './account.ts'
 import { withClub } from './club.ts'
-import { strings } from '../strings.ts'
 
 /**
  * 電子書（E5 e5-t09～e5-t11、e5-t15）: the calls and types only the e-book pages use, kept out of
@@ -131,7 +130,7 @@ export async function uploadPdf(file: Blob, onProgress: (share: number) => void 
     xhr.onload = () => {
       const result = uploadResult(xhr)
       if (xhr.status >= 200 && xhr.status < 300 && result.file) resolve(result.file.key)
-      else reject(new ApiError(result.error ?? strings.serverError(xhr.status), xhr.status, result.code ?? '', result.params ?? {}))
+      else reject(new ApiError(serverMessage(result, xhr.status), xhr.status, result.code ?? '', result.params ?? {}))
     }
     xhr.onerror = () => reject(new TypeError('network'))
     xhr.send(file)

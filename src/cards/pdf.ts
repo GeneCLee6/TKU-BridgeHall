@@ -1,7 +1,7 @@
-import { ApiError, CARD_PDF_LIMITS, type CardPdfRequest } from '../lib/api.ts'
+import { ApiError, CARD_PDF_LIMITS, serverMessage, type CardPdfRequest } from '../lib/api.ts'
 import type { CardTemplate } from './types.ts'
 import { clubHeaders } from '../lib/club.ts'
-import { strings } from '../strings.ts'
+import { pick } from '../lib/i18n.ts'
 
 /**
  * 下載 PDF on the card pages (E3 e3-t13, AC-3.4): the page's own print layout, sent to the
@@ -50,7 +50,7 @@ export function pdfFileName(template: CardTemplate, profileName: string, version
 /** Asks the Worker for the PDF; throws ApiError (or a network error) when it cannot */
 export async function fetchCardPdf(input: CardPdfRequest): Promise<Blob> {
   if (new TextEncoder().encode(input.html).length > CARD_PDF_LIMITS.htmlBytesMax) {
-    throw new ApiError('制度卡太大', 413, 'tooLarge')
+    throw new ApiError(pick('制度卡太大', 'The convention card is too large'), 413, 'tooLarge')
   }
   const response = await fetch('/api/book/card-pdf', {
     method: 'POST',
@@ -60,7 +60,7 @@ export async function fetchCardPdf(input: CardPdfRequest): Promise<Blob> {
   })
   if (!response.ok || !(response.headers.get('Content-Type') ?? '').includes('application/pdf')) {
     const data = await response.json().catch(() => ({}))
-    throw new ApiError(data.error ?? strings.serverError(response.status), response.status, data.code ?? '', data.params ?? {})
+    throw new ApiError(serverMessage(data, response.status), response.status, data.code ?? '', data.params ?? {})
   }
   return response.blob()
 }
