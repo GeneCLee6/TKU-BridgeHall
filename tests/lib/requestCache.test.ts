@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { cachedGet, clearRequestCache, ruleFor } from '../../src/lib/requestCache.ts'
 
 const later = (ms: number) => Date.now() + ms
-const loader = (...answers: unknown[]) => {
+const loader = <T,>(...answers: T[]) => {
   let n = 0
-  return vi.fn(() => Promise.resolve(answers[Math.min(n++, answers.length - 1)]))
+  return vi.fn((): Promise<T> => Promise.resolve(answers[Math.min(n++, answers.length - 1)]))
 }
 
 describe('the short-lived cache of the Worker’s lists (lib/requestCache.ts)', () => {
