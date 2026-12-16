@@ -87,7 +87,7 @@ describe('/api/rag', () => {
     expect((await handleRag(ask('2♣'), { env, store, fetch: fetcher })).body).toMatchObject({ code: 'not_configured' })
     const status = await handleRag({ ...ask(''), method: 'GET', body: undefined }, { env, store, fetch: fetcher })
     expect(status.status).toBe(200)
-    expect(status.body as RagStatus).toMatchObject({ configured: false, model: 'claude-haiku-5-5', quota: { limit: 20, remaining: 20 } })
+    expect(status.body as RagStatus).toMatchObject({ configured: false, model: 'claude-haiku-5-5', quota: { limit: 10, remaining: 10 } })
   })
 
   it('refuses another site (Origin) and over-long questions', async () => {
@@ -136,6 +136,56 @@ describe('/api/rag', () => {
     expect(again).toMatchObject({ cached: true, costUsd: 0, answer: first.answer, quota: { used: 1 } })
     // Another language is another answer
     await handleRag(ask('x', { body: { question: '1NT 開叫後答叫 2♣ 是什麼意思？', lang: 'en' } }), deps)
+    expect(create).toHaveBeenCalledTimes(2)
+  })
+
+  it('answers the same question in the other language without using the quota again', async () => {
+    const { fetcher } = worker()
+    const { create, factory } = claude('甲[1]。')
+    const deps = { env: ENV, store, fetch: fetcher, client: factory }
+    const question = '1NT 開叫後答叫 2♣ 是什麼意思？'
+    const zh = (await handleRag(ask(question), deps)).body as RagAnswerResponse
+    expect(zh).toMatchObject({ repeat: false, quota: { used: 1 } })
+    // The reader switches the interface to English: a new model call, the same sections, no quota
+    const en = (await handleRag(ask('x', { body: { question, lang: 'en' } }), deps)).body as RagAnswerResponse
+    expect(create).toHaveBeenCalledTimes(2)
+    expect(en).toMatchObject({ repeat: true, cached: false, quota: { used: 1 } })
+    expect(en.sources).toEqual(zh.sources)
+    // Even with the quota used up, the switch still answers (the budget is what stops it)
+    expect((await handleRag(ask('2♦ 答叫'), deps)).status).toBe(200)
+    const again = await handleRag(ask('x', { body: { question: '2♦ 答叫', lang: 'en' } }), deps)
+    expect(again.status).toBe(200)
+    expect(again.body).toMatchObject({ repeat: true, quota: { used: 2, remaining: 0 } })
+    // …and a question not asked before is refused
+    expect((await handleRag(ask('3NT 答叫'), deps)).status).toBe(429)
+  })
+
+  it('respects the day’s budget for the other language too', async () => {
+    const { fetcher } = worker()
+    const { create, factory } = claude('甲[1]。', { input_tokens: 90_000, output_tokens: 0 })
+    const deps = { env: { ...ENV, RAG_DAILY_BUDGET_USD: '0.009' }, store, fetch: fetcher, client: factory }
+    expect((await handleRag(ask('2♣ 答叫'), deps)).status).toBe(200)
+    const en = await handleRag(ask('x', { body: { question: '2♣ 答叫', lang: 'en' } }), deps)
+    expect(en.body).toMatchObject({ code: 'budget_spent', quota: { used: 1 } })
+    expect(create).toHaveBeenCalledTimes(1)
+  })
+
+  it('leans on the convention open on the page (context), and ignores an unknown one', async () => {
+    const { fetcher } = worker()
+    const { create, factory } = claude('甲[1]。')
+    const deps = { env: ENV, store, fetch: fetcher, client: factory }
+    const question = '佔位（測試）'
+    const plain = (await handleRag(ask(question), deps)).body as RagAnswerResponse
+    const other = conventions.find((c) => c.slug !== plain.sources[0].slug)!
+    const leaning = (await handleRag(ask('x', { body: { question, lang: 'zh-TW', context: other.slug } }), deps))
+      .body as RagAnswerResponse
+    expect(leaning.cached).toBe(false)
+    expect(leaning.sources[0].slug).toBe(other.slug)
+    // An unknown or malformed context is the same as none: served from the first answer's cache
+    const unknown = (await handleRag(ask('x', { body: { question, lang: 'zh-TW', context: 'no-such' } }), deps)).body
+    expect(unknown).toMatchObject({ cached: true })
+    const bad = (await handleRag(ask('x', { body: { question, lang: 'zh-TW', context: '../x' } }), deps)).body
+    expect(bad).toMatchObject({ cached: true })
     expect(create).toHaveBeenCalledTimes(2)
   })
 

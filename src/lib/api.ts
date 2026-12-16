@@ -1026,7 +1026,9 @@ export const api = {
    */
   rag: {
     status: () => request<RagStatus>('/api/rag'),
-    ask: (question: string, lang: AskLang) => post<RagAnswerResponse>('/api/rag', { question, lang }),
+    /** `context`: the slug of the convention open on the page, which retrieval leans on */
+    ask: (question: string, lang: AskLang, context?: string) =>
+      post<RagAnswerResponse>('/api/rag', context ? { question, lang, context } : { question, lang }),
   },
 
   book: {
