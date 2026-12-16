@@ -214,13 +214,20 @@ const Category = styled.section`
   }
   a {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: ${({ theme }) => theme.space(2)};
+    gap: ${({ theme }) => theme.space(1)} ${({ theme }) => theme.space(2)};
     min-height: 36px;
+    padding: ${({ theme }) => theme.space(1)} 0;
     border-top: 1px solid ${({ theme }) => theme.colors.border};
     color: ${({ theme }) => theme.colors.text};
     text-decoration: none;
+    /* A name stays whole and the tags go under it, instead of 「測試制度（虛／構）」 breaking mid-word */
+    > span:first-child {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
     ${mobile} {
       min-height: 44px;
     }

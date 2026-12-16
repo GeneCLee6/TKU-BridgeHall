@@ -1,3 +1,4 @@
+import { Check, MessageSquareReply, Plus } from 'lucide-react'
 import { useState } from 'react'
 import styled from 'styled-components'
 import { AuctionInput } from '../components/board/AuctionInput.tsx'
@@ -85,11 +86,13 @@ function CommentForm({
         ) : null,
       )}
       <Row>
-        <Muted as="span">{t.attach}</Muted>
-        <Button type="button" $small $variant="ghost" aria-pressed={has('auction')} onClick={() => toggle('auction')}>
+        <Small>{t.attach}</Small>
+        <Button type="button" $small aria-pressed={has('auction')} onClick={() => toggle('auction')}>
+          {has('auction') ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />}
           {t.attachAuction}
         </Button>
-        <Button type="button" $small $variant="ghost" aria-pressed={has('hand')} onClick={() => toggle('hand')}>
+        <Button type="button" $small aria-pressed={has('hand')} onClick={() => toggle('hand')}>
+          {has('hand') ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />}
           {t.attachHand}
         </Button>
         <Spacer />
@@ -198,9 +201,13 @@ function CommentItem({
       <Row>
         <ReactionBar small reactions={comment.reactions} userId={react.userId} onPick={react.pick} />
         {onReply && (
-          <Button type="button" $small $variant="ghost" onClick={onReply}>
-            {t.reply}
-          </Button>
+          <>
+            <Spacer />
+            <Button type="button" $small $variant="ghost" onClick={onReply}>
+              <MessageSquareReply size={14} aria-hidden />
+              {t.reply}
+            </Button>
+          </>
         )}
       </Row>
       {(error || react.error) && <ErrorText role="alert">{error || react.error}</ErrorText>}
@@ -244,7 +251,8 @@ export function CommentSection({
     <Section aria-labelledby="comments-title">
       <h2 id="comments-title">
         {t.commentsTitle}
-        <Muted as="span"> · {t.comments(post.commentCount)}</Muted>
+        {post.commentCount > 0 && <Count aria-hidden>{post.commentCount}</Count>}
+        <Hidden> · {t.comments(post.commentCount)}</Hidden>
       </h2>
       {tops.map((top) => {
         const replies = comments.filter((c) => c.parentId === top.id)
@@ -314,10 +322,37 @@ const Section = styled.section`
   min-width: 0;
 
   h2 {
+    display: flex;
+    align-items: center;
+    gap: ${({ theme }) => theme.space(2)};
     margin: 0;
     font-size: 1.0625rem;
     color: ${({ theme }) => theme.colors.primaryStrong};
   }
+`
+
+/** Read out but not shown: the badge is the number on screen */
+const Hidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+`
+
+/** How many comments, beside the heading (it said 「留言 · 3 則留言」 before) */
+const Count = styled.span`
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 ${({ theme }) => theme.space(2)};
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-size: 0.8125rem;
+  font-weight: 600;
 `
 
 const Thread = styled.div`

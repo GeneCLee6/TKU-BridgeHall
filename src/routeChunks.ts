@@ -68,9 +68,13 @@ export function prefetchPath(path: string) {
 
 /** After the first page: the sections' code, when the browser has nothing else to do */
 export function prefetchWhenIdle() {
+  // Component tests render the app many times; loading every section's code there is only noise
+  if (typeof window === 'undefined' || import.meta.env.MODE === 'test') return
   const connection = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return
   const idle = (fn: () => void) => {
+    // The page may be gone by the time a chunk arrives (a test's DOM torn down): then stop
+    if (typeof window === 'undefined') return
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 5000 })
     else setTimeout(fn, 2000)
   }

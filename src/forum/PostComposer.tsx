@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { Avatar } from '../components/Avatar.tsx'
@@ -223,10 +223,12 @@ export function PostComposer({
       </Blocks>
 
       <Toolbar role="toolbar" aria-label={t.toolbar}>
-        <Button type="button" $small $variant="ghost" onClick={() => add(newBlock('paragraph'))}>
+        <Button type="button" $small onClick={() => add(newBlock('paragraph'))}>
+          <Plus size={14} aria-hidden />
           {t.add.paragraph}
         </Button>
-        <Button type="button" $small $variant="ghost" disabled={uploading} onClick={() => fileInput.current?.click()}>
+        <Button type="button" $small disabled={uploading} onClick={() => fileInput.current?.click()}>
+          <Plus size={14} aria-hidden />
           {uploading ? t.uploading : t.add.image}
         </Button>
         <input
@@ -240,19 +242,24 @@ export function PostComposer({
             if (file) void addImage(file)
           }}
         />
-        <Button type="button" $small $variant="ghost" onClick={() => add(newBlock('deal'))}>
+        <Button type="button" $small onClick={() => add(newBlock('deal'))}>
+          <Plus size={14} aria-hidden />
           {t.add.deal}
         </Button>
-        <Button type="button" $small $variant="ghost" onClick={() => add(newBlock('auction', dealer()))}>
+        <Button type="button" $small onClick={() => add(newBlock('auction', dealer()))}>
+          <Plus size={14} aria-hidden />
           {t.add.auction}
         </Button>
-        <Button type="button" $small $variant="ghost" onClick={() => add(newBlock('hand'))}>
+        <Button type="button" $small onClick={() => add(newBlock('hand'))}>
+          <Plus size={14} aria-hidden />
           {t.add.hand}
         </Button>
-        <Button type="button" $small $variant="ghost" onClick={() => add({ kind: 'ref', slug: '' })}>
+        <Button type="button" $small onClick={() => add({ kind: 'ref', slug: '' })}>
+          <Plus size={14} aria-hidden />
           {t.add.ref}
         </Button>
-        <Button type="button" $small $variant="ghost" onClick={() => add({ kind: 'record', tableRecordId: '' })}>
+        <Button type="button" $small onClick={() => add({ kind: 'record', tableRecordId: '' })}>
+          <Plus size={14} aria-hidden />
           {t.add.record}
         </Button>
       </Toolbar>
@@ -264,7 +271,7 @@ export function PostComposer({
           {t.counter(length, FORUM_LIMITS.postTextMax)}
           {!post && ` · ${t.draftSaved}`}
         </Muted>
-        <Row>
+        <Actions>
           {!post && (
             <Field>
               {t.board}
@@ -290,7 +297,7 @@ export function PostComposer({
           <Button type="button" $variant="primary" disabled={busy || uploading} onClick={() => void submit()}>
             {post ? (busy ? t.saving : t.save) : busy ? t.publishing : t.publish}
           </Button>
-        </Row>
+        </Actions>
       </Footer>
     </Box>
   )
@@ -585,9 +592,14 @@ const IconButton = styled.button`
 const Toolbar = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: ${({ theme }) => theme.space(1)};
+  gap: ${({ theme }) => theme.space(2)};
   padding-top: ${({ theme }) => theme.space(2)};
   border-top: 1px solid ${({ theme }) => theme.colors.border};
+`
+
+// The buttons sit on the line of the board's select, not in the middle of its label and select
+const Actions = styled(Row)`
+  align-items: flex-end;
 `
 
 const Footer = styled.div`
