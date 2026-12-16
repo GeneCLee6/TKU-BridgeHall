@@ -20,6 +20,14 @@ const tableDir = (globalThis as { process?: { env: Record<string, string | undef
 describe.skipIf(!tableDir)('constants shared with TKU-BridgeTable', () => {
   const protocol = () => import(/* @vite-ignore */ `${tableDir!.replaceAll('\\', '/')}/shared/protocol.ts`)
 
+  it('has the table’s error messages in English (npm run sync-table-messages)', async () => {
+    const { MESSAGES } = await import(/* @vite-ignore */ `${tableDir!.replaceAll('\\', '/')}/shared/messages.ts`)
+    const { TABLE_MESSAGES_EN } = await import('../../src/lib/tableMessages.ts')
+    expect(TABLE_MESSAGES_EN).toEqual(
+      Object.fromEntries(Object.entries(MESSAGES as Record<string, { en: string }>).map(([code, t]) => [code, t.en])),
+    )
+  })
+
   it('has the same form limits', async () => {
     const { LIMITS } = await protocol()
     expect(api.LIMITS).toEqual({

@@ -20,6 +20,7 @@ import { CardTabs } from './CardOutputs.tsx'
 import { Head, Main, SheetScroll } from './CardSnapshotPage.tsx'
 import { cardStrings as t } from './cardStrings.ts'
 import { Frame, Gate } from './Frame.tsx'
+import { templateName } from '../cards/templateName.ts'
 
 /**
  * 全隊制度卡 (/teams/:id/cards/:templateId, E3 e3-t11): every partnership's card of a team on one
@@ -100,7 +101,7 @@ function TeamCards({ teamId, template }: { teamId: string; template: CardTemplat
   }, [teamId, template])
 
   const slots = useMemo(() => describeSlots(template), [template])
-  const name = template.nameZh ?? template.name
+  const name = templateName(template)
   usePageTitle(loaded && 'team' in loaded ? t.team.title(loaded.team.name) : t.title)
   const sourceLink = useCallback(
     (source: { slug: string; sectionId?: string }) => ({

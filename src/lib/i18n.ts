@@ -119,6 +119,13 @@ export function localized<T>(name: string, pair: { 'zh-TW': T; en: Widen<T> }): 
 /** A one-off pair of words outside a *Strings.ts module */
 export const pick = <T>(zh: T, en: T): T => (lang === 'en' ? en : zh)
 
+/**
+ * Built-in data the club can rename online (catalogue groups, forum boards, learning paths): in the
+ * English interface, `en` while it still has its built-in Chinese text, else the club's own words.
+ */
+export const builtinText = (current: string, builtinZh: string, en: string): string =>
+  lang === 'en' && current === builtinZh ? en : current
+
 /** Locale for Intl formatting */
 export const intlLocale = lang === 'en' ? 'en-AU' : 'zh-TW'
 

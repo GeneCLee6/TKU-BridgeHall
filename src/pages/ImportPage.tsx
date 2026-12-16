@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import styled from 'styled-components'
 import { AutoTextArea } from '../components/editor/fields.tsx'
 import { Button, ErrorText, Field, Muted, Notice, PageTitle, Panel, PanelTitle, Row, Select } from '../components/ui.tsx'
-import { api, ApiError, errorText, type ArticleList, type ImportDraftSummary } from '../lib/api.ts'
+import { api, ApiError, errorText, serverMessage, type ArticleList, type ImportDraftSummary } from '../lib/api.ts'
 import { withClub } from '../lib/club.ts'
 import { DocTextError, docToText, docxToText } from '../lib/docText.ts'
 import { formatDateTime, today } from '../lib/format.ts'
@@ -26,7 +26,6 @@ import type { ConventionMeta, SectionOutline } from '../types/convention.ts'
 import { articleEditStrings as a } from './articleEditStrings.ts'
 import { Frame, Gate } from './Frame.tsx'
 import { importStrings } from './importStrings.ts'
-import { strings } from '../strings.ts'
 import { punct as P } from '../lib/i18n.ts'
 
 const t = importStrings
@@ -211,7 +210,7 @@ function ImportBody() {
       const response = await fetch(withClub(url), { method: 'POST', body: form, signal: controller.signal })
       if (!response.ok || !response.body) {
         const data = await response.json().catch(() => ({}))
-        throw new ApiError(data.error ?? strings.serverError(response.status), response.status, data.code)
+        throw new ApiError(serverMessage(data, response.status), response.status, data.code)
       }
       // Sections of conventions, or blocks of articles, as a rough count of the progress
       const counted = articles ? /"kind"/g : /"parentId"/g

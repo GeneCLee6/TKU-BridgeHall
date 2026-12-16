@@ -14,6 +14,7 @@ import { conventionPath } from '../lib/sections.ts'
 import { strings } from '../strings.ts'
 import { mobile } from '../styles/tokens.ts'
 import { KindLevel } from './KindLevel.tsx'
+import { lang } from '../lib/i18n.ts'
 
 /**
  * The catalogue v2 (e9-t07, DESIGN-V2.md §5.7): 全書目錄 with a level filter on top, then the
@@ -153,8 +154,8 @@ export function Sidebar({
                   <li key={r.url}>
                     <ReferenceLink href={r.url} target="_blank" rel="noopener noreferrer">
                       <Name>
-                        {r.title}
-                        <small>{r.description}</small>
+                        {(lang === 'en' && r.titleEn) || r.title}
+                        <small>{(lang === 'en' && r.descriptionEn) || r.description}</small>
                       </Name>
                       <ExternalLink size={14} aria-hidden />
                       <span className="visually-hidden">{strings.opensInNewTab}</span>

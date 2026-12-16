@@ -1,3 +1,4 @@
+import { pick } from './i18n.ts'
 import {
   isCard,
   isSeat,
@@ -110,21 +111,21 @@ export function trickCount(tricks: readonly Trick[], declarer: Seat, upTo = tric
 export function playProblems(contract: unknown, declarer: unknown, tricks: unknown): string[] {
   const problems: string[] = []
   if (typeof contract !== 'string' || !CONTRACT.test(contract))
-    problems.push('合約要像 4S、3N、4HX')
-  if (!isSeat(declarer)) problems.push('要有莊家')
+    problems.push(pick('合約要像 4S、3N、4HX', 'The contract should look like 4S, 3N, 4HX'))
+  if (!isSeat(declarer)) problems.push(pick('要有莊家', 'A declarer is needed'))
   if (!Array.isArray(tricks) || !tricks.length || tricks.length > 13)
-    return [...problems, '要有 1 到 13 墩']
+    return [...problems, pick('要有 1 到 13 墩', '1 to 13 tricks are needed')]
   const seen = new Set<Card>()
   tricks.forEach((trick: unknown, i) => {
     if (!Array.isArray(trick) || !trick.length || trick.length > 4) {
-      problems.push(`第 ${i + 1} 墩要有 1 到 4 張牌`)
+      problems.push(pick(`第 ${i + 1} 墩要有 1 到 4 張牌`, `Trick ${i + 1} needs 1 to 4 cards`))
       return
     }
     if (trick.length < 4 && i < tricks.length - 1)
-      problems.push(`第 ${i + 1} 墩少了牌：只有最後一墩可以沒出完`)
+      problems.push(pick(`第 ${i + 1} 墩少了牌：只有最後一墩可以沒出完`, `Trick ${i + 1} is missing cards: only the last trick may be unfinished`))
     for (const card of trick as unknown[]) {
-      if (!isCard(card)) problems.push(`不認得的牌：${String(card)}`)
-      else if (seen.has(card)) problems.push(`${card} 出現了兩次`)
+      if (!isCard(card)) problems.push(pick(`不認得的牌：${String(card)}`, `Unknown card: ${String(card)}`))
+      else if (seen.has(card)) problems.push(pick(`${card} 出現了兩次`, `${card} appears twice`))
       else seen.add(card)
     }
   })

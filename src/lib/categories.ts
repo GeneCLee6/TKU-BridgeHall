@@ -1,4 +1,5 @@
 import type { Category } from '../types/convention.ts'
+import { builtinText } from './i18n.ts'
 
 /**
  * Which categories the catalogue shows (ARCHITECTURE.md §4.5): the list edited online when there
@@ -6,6 +7,26 @@ import type { Category } from '../types/convention.ts'
  * still has a convention in it (one added to the repo after the list was edited, say) is kept at
  * the end, so no convention ever drops out of the catalogue.
  */
+/**
+ * A bundled group that still has its bundled Chinese name and description, in the interface
+ * language (content/categoryStrings.ts); a group renamed online keeps the club's words. Only for
+ * showing: the admin page edits the online list itself, never this.
+ */
+export function localizeCategory(
+  category: Category,
+  bundled: readonly Category[],
+  words: Record<string, { label: string; description: string }>,
+): Category {
+  const original = bundled.find((c) => c.id === category.id)
+  const en = words[category.id]
+  if (!original || !en) return category
+  return {
+    ...category,
+    label: builtinText(category.label, original.label, en.label),
+    description: builtinText(category.description, original.description, en.description),
+  }
+}
+
 export function resolveCategories(
   bundled: readonly Category[],
   online: readonly Category[] | undefined,

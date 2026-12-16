@@ -20,6 +20,7 @@ import { mobile } from '../styles/tokens.ts'
 import { PdfDownload, WordDownload } from './CardOutputs.tsx'
 import { cardStrings as t } from './cardStrings.ts'
 import { Frame } from './Frame.tsx'
+import { templateName } from '../cards/templateName.ts'
 
 /**
  * A published convention card version (/cards/:profileId/:templateId/v/:n, E3 e3-t09, AC-3.7):
@@ -81,7 +82,7 @@ function Snapshot({
     const spaces = slotSpaces(template)
     return Object.keys(card.cells).some((slot) => !spaces.has(slot))
   }, [template, card])
-  const name = template ? (template.nameZh ?? template.name) : t.title
+  const name = template ? (templateName(template)) : t.title
   usePageTitle(
     snapshot ? t.snapshot.pageTitle(name, snapshot.profileName, snapshot.n) : t.snapshot.title(n),
   )

@@ -13,6 +13,7 @@ import { formatDateTime } from '../lib/format.ts'
 import { makeDocx, snapshotPath } from './cardOutput.ts'
 import { cardStrings as t } from './cardStrings.ts'
 import { punct as P } from '../lib/i18n.ts'
+import { templateName } from '../cards/templateName.ts'
 
 /** 下載 Word (e3-t08, AC-3.5): the WBF card also in Gill Sans, as on the CTCBA download page */
 export function WordDownload({
@@ -125,7 +126,7 @@ export function CardTabs({
   to: (key: string) => string
   forms?: { key: string; label: string }[]
 }) {
-  const tabs = [...profileTemplates.map((x) => ({ key: x.id as string, label: x.nameZh ?? x.name })), ...forms]
+  const tabs = [...profileTemplates.map((x) => ({ key: x.id as string, label: templateName(x) })), ...forms]
   return (
     <nav aria-label={t.templates}>
       <Tabs>

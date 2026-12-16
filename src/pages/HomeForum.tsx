@@ -13,6 +13,7 @@ import { forumStrings as t } from '../forum/forumStrings.ts'
 import { NewsList } from '../forum/NewsList.tsx'
 import { postPath } from '../forum/forumText.ts'
 import { BlockTitle } from './HomeBlocks.tsx'
+import { boardName } from '../forum/boardStrings.ts'
 
 /**
  * The home page's 社團新聞 and 最新討論 (e11-t16, AC-11.7, DESIGN-V2.md §5.3): the news board's
@@ -101,7 +102,7 @@ function LatestDiscussions() {
                     <strong>{name}</strong>
                     {board && (
                       <TagList>
-                        <Tag label={board.name} />
+                        <Tag label={boardName(board)} />
                       </TagList>
                     )}
                   </Byline>
