@@ -8,6 +8,8 @@ import type { Term } from '../types/glossary.ts'
 import { formatCall, toAsciiSuits } from './calls.ts'
 import { articlePath, resolveSeries } from './series.ts'
 import { blockText, walkSections } from './sections.ts'
+import { localizeSeries } from './seriesStrings.ts'
+import { punct } from './i18n.ts'
 
 export interface SearchRecord {
   slug: string
@@ -43,7 +45,7 @@ export function buildRecords(conventions: (Convention | ConventionMeta)[]): Sear
       ...(kind && { kind }),
       ...(c.level && { level: c.level }),
       slug: c.slug,
-      label: `${c.nameZh}（${c.nameEn}）`,
+      label: `${c.nameZh}${punct.open}${c.nameEn}${punct.close}`,
       name: toAsciiSuits([c.nameZh, c.nameEn, ...(c.aliases ?? [])].join(' ')),
       tags: toAsciiSuits(c.tags.join(' ')),
       bids: '',
@@ -88,7 +90,7 @@ export function articleRecords(list: {
   series?: { series: ArticleSeries[] }
   text?: Record<string, string>
 }): SearchRecord[] {
-  const series = new Map(resolveSeries(list.series?.series).map((s) => [s.id, s.label]))
+  const series = new Map(resolveSeries(list.series?.series).map((s) => [s.id, localizeSeries(s).label]))
   return list.entries.flatMap(({ slug, meta }) =>
     meta
       ? [

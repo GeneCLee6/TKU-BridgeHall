@@ -121,6 +121,9 @@ export interface Category {
 export interface Reference {
   title: string
   description: string
+  /** The same in English, for the English interface (the site's own title, our description) */
+  titleEn?: string
+  descriptionEn?: string
   url: string
 }
 

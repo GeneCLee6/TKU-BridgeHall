@@ -18,6 +18,7 @@ import { ago, boardPath, isOfficer, postPath } from './forumText.ts'
 import { PostCard, TagLink, TagLinks, tagPath } from './PostCard.tsx'
 import { NewsList } from './NewsList.tsx'
 import { PostComposer } from './PostComposer.tsx'
+import { boardDescription, boardName } from './boardStrings.ts'
 
 // Phones only (e9-t09), as in the handbook
 const MobileToolbar = lazy(() =>
@@ -132,7 +133,7 @@ function PostThread() {
 
   return (
     <>
-      {board && <BackLink to={boardPath(board.id)}>{t.backToBoard(board.name)}</BackLink>}
+      {board && <BackLink to={boardPath(board.id)}>{t.backToBoard(boardName(board))}</BackLink>}
       {editing ? (
         <PostComposer
           boards={club.boards}
@@ -281,7 +282,7 @@ function ForumFrame() {
           </li>
           {boards.map((board) => (
             <li key={board.id}>
-              <NavLink to={boardPath(board.id)}>{board.name}</NavLink>
+              <NavLink to={boardPath(board.id)}>{boardName(board)}</NavLink>
             </li>
           ))}
           {officer && (
@@ -412,7 +413,7 @@ export function BoardPage() {
   const { club } = useForum()
   const board = club.boards.find((b) => b.id === boardId)
   const tag = useTag()
-  usePageTitle(board?.name ?? t.title)
+  usePageTitle(board ? boardName(board) : t.title)
   if (!board)
     return (
       <Column>
@@ -423,8 +424,8 @@ export function BoardPage() {
   return (
     <Column>
       <Heading>
-        <PageTitle>{board.name}</PageTitle>
-        {board.description && <Muted>{board.description}</Muted>}
+        <PageTitle>{boardName(board)}</PageTitle>
+        {board.description && <Muted>{boardDescription(board)}</Muted>}
       </Heading>
       {tag && <TagFilter tag={tag} clear={boardPath(board.id)} />}
       <Posts key={`${board.id}:${tag}`} board={board} tag={tag || undefined} empty={tag ? t.noTagged(tag) : undefined} />
@@ -561,7 +562,10 @@ function SearchResults({ query }: { query: string }) {
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- once; the list is keyed by the query
   useEffect(() => load(1), [])
 
-  const boardName = (id: string) => club.boards.find((b) => b.id === id)?.name ?? id
+  const boardLabel = (id: string) => {
+    const board = club.boards.find((b) => b.id === id)
+    return board ? boardName(board) : id
+  }
   return (
     <>
       {error && <Failed text={error} retry={() => load(found ? found.page + 1 : 1)} />}
@@ -574,7 +578,7 @@ function SearchResults({ query }: { query: string }) {
                 <Link to={postPath(post.id)}>{postSummary(post) || t.untitled}</Link>
                 {(post.title || snippetMoves(post, query)) && <span>{searchSnippet(post, query)}</span>}
                 <small>
-                  {boardName(post.boardId)} · {memberLabel(club.members, post.authorId) ?? t.someone} · {ago(post.createdAt)}
+                  {boardLabel(post.boardId)} · {memberLabel(club.members, post.authorId) ?? t.someone} · {ago(post.createdAt)}
                   {post.commentCount > 0 && ` · ${t.comments(post.commentCount)}`}
                 </small>
               </li>
@@ -669,7 +673,7 @@ function Posts({ board, first, filter, tag, empty }: { board?: Board; first?: Fo
       {!filter && !tag && <PostComposer boards={club.boards} members={club.members} boardId={board?.id} onDone={added} />}
       {error && <Failed text={error} retry={() => load(posts ? page.at + 1 : 1)} />}
       {posts ? (
-        <Feed aria-label={board ? board.name : t.feedLabel}>
+        <Feed aria-label={board ? boardName(board) : t.feedLabel}>
           {pinned.map(card)}
           {posts.map(card)}
           {!pinned.length && !posts.length && <Muted>{empty ?? t.noPosts}</Muted>}

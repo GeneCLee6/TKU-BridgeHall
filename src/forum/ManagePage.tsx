@@ -13,6 +13,7 @@ import { useAuth } from '../state/AuthContext.tsx'
 import { forumStrings as t } from './forumStrings.ts'
 import { commentAnchor, isOfficer, postPath } from './forumText.ts'
 import { punct as P } from '../lib/i18n.ts'
+import { boardName } from './boardStrings.ts'
 
 /** What this page needs of the forum frame's Outlet context (ForumPages.tsx `Forum`) */
 interface ManageContext {
@@ -192,7 +193,7 @@ function BoardsPanel({ boards, onSaved }: { boards: readonly Board[]; onSaved: (
 
   const remove = async (d: BoardDraft) => {
     if (!d.id) return setDrafts((list) => list.filter((x) => x.key !== d.key))
-    if (!window.confirm(t.deleteBoardConfirm(d.name))) return
+    if (!window.confirm(t.deleteBoardConfirm(boardName(d)))) return
     setError('')
     try {
       await forumApi.deleteBoard(d.id)
@@ -210,7 +211,7 @@ function BoardsPanel({ boards, onSaved }: { boards: readonly Board[]; onSaved: (
       {notice && <Notice role="status">{notice}</Notice>}
       <List>
         {drafts.map((d, i) => (
-          <li key={d.key} aria-label={t.boardRow(d.name)}>
+          <li key={d.key} aria-label={t.boardRow(boardName(d))}>
             <Fields>
               <Field>
                 {t.boardName}
@@ -243,7 +244,7 @@ function BoardsPanel({ boards, onSaved }: { boards: readonly Board[]; onSaved: (
             </Fields>
             <Row>
               {isBuiltIn(d.id) && <Small>{t.builtIn}</Small>}
-              <Button type="button" $small $variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`${t.moveUp}${P.colon}${d.name}`}>
+              <Button type="button" $small $variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`${t.moveUp}${P.colon}${boardName(d)}`}>
                 <ArrowUp size={16} aria-hidden />
               </Button>
               <Button
@@ -252,12 +253,12 @@ function BoardsPanel({ boards, onSaved }: { boards: readonly Board[]; onSaved: (
                 $variant="ghost"
                 disabled={i === drafts.length - 1}
                 onClick={() => move(i, 1)}
-                aria-label={`${t.moveDown}${P.colon}${d.name}`}
+                aria-label={`${t.moveDown}${P.colon}${boardName(d)}`}
               >
                 <ArrowDown size={16} aria-hidden />
               </Button>
               {!isBuiltIn(d.id) && (
-                <Button type="button" $small $variant="ghost" onClick={() => void remove(d)} aria-label={`${t.deleteBoard}${P.colon}${d.name}`}>
+                <Button type="button" $small $variant="ghost" onClick={() => void remove(d)} aria-label={`${t.deleteBoard}${P.colon}${boardName(d)}`}>
                   <Trash2 size={16} aria-hidden />
                 </Button>
               )}

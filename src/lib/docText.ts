@@ -1,4 +1,5 @@
 import * as cfbModule from 'cfb'
+import { pick } from './i18n.ts'
 
 // cfb is CommonJS: bundlers give its functions as named exports, Node only as the default export
 const CFB = (cfbModule as unknown as { default?: typeof cfbModule }).default ?? cfbModule
@@ -27,17 +28,17 @@ export function docToText(bytes: Uint8Array): string {
   try {
     container = CFB.read(bytes, { type: 'array' })
   } catch {
-    throw new DocTextError('讀不懂這個 .doc 檔，請在 Word 另存為 .docx 或 PDF 再匯入')
+    throw new DocTextError(pick('讀不懂這個 .doc 檔，請在 Word 另存為 .docx 或 PDF 再匯入', 'This .doc file cannot be read; save it as .docx or PDF in Word and import that'))
   }
   const wordDocument = CFB.find(container, 'WordDocument')?.content as Uint8Array | undefined
-  if (!wordDocument) throw new DocTextError('這不是 Word 檔')
+  if (!wordDocument) throw new DocTextError(pick('這不是 Word 檔', 'This is not a Word file'))
   const wd = Uint8Array.from(wordDocument)
-  if (u16(wd, 0) !== 0xa5ec) throw new DocTextError('這不是 Word 檔')
+  if (u16(wd, 0) !== 0xa5ec) throw new DocTextError(pick('這不是 Word 檔', 'This is not a Word file'))
   const flags = u16(wd, 0x0a)
-  if (flags & 0x0100) throw new DocTextError('這個檔案有密碼保護，請先取消密碼')
-  if (u16(wd, 2) < 101) throw new DocTextError('這是 Word 6／95 的舊格式，請在 Word 另存為 .docx 再匯入')
+  if (flags & 0x0100) throw new DocTextError(pick('這個檔案有密碼保護，請先取消密碼', 'This file is password-protected; remove the password first'))
+  if (u16(wd, 2) < 101) throw new DocTextError(pick('這是 Word 6／95 的舊格式，請在 Word 另存為 .docx 再匯入', 'This is the old Word 6/95 format; save it as .docx in Word and import that'))
   const tableStream = CFB.find(container, flags & 0x0200 ? '1Table' : '0Table')?.content as Uint8Array | undefined
-  if (!tableStream) throw new DocTextError('讀不懂這個 .doc 檔，請另存為 .docx 或 PDF 再匯入')
+  if (!tableStream) throw new DocTextError(pick('讀不懂這個 .doc 檔，請另存為 .docx 或 PDF 再匯入', 'This .doc file cannot be read; save it as .docx or PDF and import that'))
   const table = Uint8Array.from(tableStream)
 
   // FIB: FibBase (32 bytes), then the counted arrays fibRgW, fibRgLw and fibRgFcLcb
@@ -54,7 +55,7 @@ export function docToText(bytes: Uint8Array): string {
   const [fcClx] = pair(33)
   let p = fcClx
   while (table[p] === 0x01) p += 3 + u16(table, p + 1)
-  if (table[p] !== 0x02) throw new DocTextError('讀不懂這個 .doc 檔，請另存為 .docx 或 PDF 再匯入')
+  if (table[p] !== 0x02) throw new DocTextError(pick('讀不懂這個 .doc 檔，請另存為 .docx 或 PDF 再匯入', 'This .doc file cannot be read; save it as .docx or PDF and import that'))
   const lcb = u32(table, p + 1)
   p += 5
   const n = (lcb - 4) / 12
@@ -210,7 +211,7 @@ export function docxToText(bytes: Uint8Array): string {
   try {
     container = CFB.read(bytes, { type: 'array' })
   } catch {
-    throw new DocTextError('讀不懂這個 .docx 檔')
+    throw new DocTextError(pick('讀不懂這個 .docx 檔', 'This .docx file cannot be read'))
   }
   const file = (name: string) => {
     const entry = container.FileIndex.find((_, i) => container.FullPaths[i].replace(/^[^/]*\//, '').toLowerCase() === name)
@@ -218,7 +219,7 @@ export function docxToText(bytes: Uint8Array): string {
     return entry?.content ? new TextDecoder().decode(Uint8Array.from(entry.content as ArrayLike<number>)) : null
   }
   const documentXml = file('word/document.xml')
-  if (!documentXml) throw new DocTextError('讀不懂這個 .docx 檔')
+  if (!documentXml) throw new DocTextError(pick('讀不懂這個 .docx 檔', 'This .docx file cannot be read'))
   const parse = (xml: string) => new DOMParser().parseFromString(xml, 'application/xml')
   const doc = parse(documentXml)
   const styles = file('word/styles.xml')

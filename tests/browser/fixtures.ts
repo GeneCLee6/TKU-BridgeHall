@@ -31,7 +31,7 @@ const NOW = new Date('2026-10-28T12:00:00+08:00')
 const READER = { id: 'reader', username: 'reader', admin: false, permissions: [], profile: { displayName: '淡江社員' } }
 
 /** Two members and a few posts, for the forum and the home page's 社團新聞 and 最新討論 (e11-t15, e11-t16) */
-const MEMBERS = [
+export const MEMBERS = [
   { id: 'reader', username: 'reader', displayName: '淡江社員' },
   { id: 'bob', username: 'bob', displayName: '陳小柏' },
 ]
@@ -45,7 +45,7 @@ const post = (id: string, boardId: string, hoursAgo: number, extra: Partial<Post
   commentCount: 0,
   ...extra,
 })
-const POSTS: Post[] = [
+export const POSTS: Post[] = [
   post('p3', 'deals', 2, {
     title: '今天社課這副 4♠ 怎麼做？',
     blocks: [

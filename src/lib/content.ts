@@ -14,6 +14,7 @@ import {
 import type { BookEntry, BookEntrySummary } from './api.ts'
 import { splitCall } from './calls.ts'
 import { walkSections } from './sections.ts'
+import { pick } from './i18n.ts'
 
 /**
  * The handbook's content at run time: the conventions bundled with the site, with what members
@@ -83,44 +84,44 @@ export function conventionProblems(value: unknown, categories: string[]): string
   const add = (problem: string) => {
     problems.push(problem)
   }
-  if (!isObject(value)) return ['不是一個特約']
+  if (!isObject(value)) return [pick('不是一個特約', 'Not a convention')]
   if (!isString(value.slug) || !SLUG_PATTERN.test(value.slug))
-    add('網址代稱只能用小寫英文、數字與連字號，例如 jacoby-transfer')
-  if (!isString(value.nameZh) || !value.nameZh.trim()) add('缺少中文名稱')
-  if (!isString(value.nameEn)) add('缺少英文名稱')
-  if (!isString(value.category) || !categories.includes(value.category)) add('分類不存在')
-  if (value.kind !== undefined && !conventionKinds.includes(value.kind as ConventionKind)) add('種類不存在')
-  if (!optionalLevel(value.level)) add('程度不存在')
-  if (value.prerequisites !== undefined && !isStrings(value.prerequisites)) add('前置特約要是網址代稱清單')
-  else if ((value.prerequisites as string[] | undefined)?.includes(value.slug as string)) add('前置特約不能是自己')
-  if (value.cardSlots !== undefined && !isStrings(value.cardSlots)) add('制度卡位置要是文字清單')
+    add(pick('網址代稱只能用小寫英文、數字與連字號，例如 jacoby-transfer', 'The URL name may only use lower-case letters, digits and hyphens, e.g. jacoby-transfer'))
+  if (!isString(value.nameZh) || !value.nameZh.trim()) add(pick('缺少中文名稱', 'The Chinese name is missing'))
+  if (!isString(value.nameEn)) add(pick('缺少英文名稱', 'The English name is missing'))
+  if (!isString(value.category) || !categories.includes(value.category)) add(pick('分類不存在', 'No such category'))
+  if (value.kind !== undefined && !conventionKinds.includes(value.kind as ConventionKind)) add(pick('種類不存在', 'No such kind'))
+  if (!optionalLevel(value.level)) add(pick('程度不存在', 'No such level'))
+  if (value.prerequisites !== undefined && !isStrings(value.prerequisites)) add(pick('前置特約要是網址代稱清單', 'Prerequisites must be a list of URL names'))
+  else if ((value.prerequisites as string[] | undefined)?.includes(value.slug as string)) add(pick('前置特約不能是自己', 'A convention cannot be its own prerequisite'))
+  if (value.cardSlots !== undefined && !isStrings(value.cardSlots)) add(pick('制度卡位置要是文字清單', 'Card places must be a list of words'))
   if (value.brownSticker !== undefined && !brownStickers.includes(value.brownSticker as BrownSticker))
-    add('棕標只能是開叫或蓋叫')
-  if (!isStrings(value.tags)) add('標籤要是文字清單')
-  if (value.aliases !== undefined && !isStrings(value.aliases)) add('別名要是文字清單')
-  if (!isString(value.summary)) add('缺少摘要')
-  if (!isString(value.updated)) add('缺少最後校對日期')
+    add(pick('棕標只能是開叫或蓋叫', 'A brown sticker must be an opening or an overcall'))
+  if (!isStrings(value.tags)) add(pick('標籤要是文字清單', 'Tags must be a list of words'))
+  if (value.aliases !== undefined && !isStrings(value.aliases)) add(pick('別名要是文字清單', 'Aliases must be a list of words'))
+  if (!isString(value.summary)) add(pick('缺少摘要', 'The summary is missing'))
+  if (!isString(value.updated)) add(pick('缺少最後校對日期', 'The last-checked date is missing'))
   if (!isObject(value.source) || !isString(value.source.title) || !optionalString(value.source.note))
-    add('缺少來源文件')
-  if (!Array.isArray(value.sections)) return [...problems, '缺少段落']
+    add(pick('缺少來源文件', 'The source document is missing'))
+  if (!Array.isArray(value.sections)) return [...problems, pick('缺少段落', 'There are no sections')]
 
   const ids = new Set<string>()
   const section = (s: unknown, depth: number) => {
-    if (!isObject(s) || !isString(s.id) || !isString(s.title)) return add('每個段落都要有 id 與標題')
+    if (!isObject(s) || !isString(s.id) || !isString(s.title)) return add(pick('每個段落都要有 id 與標題', 'Every section needs an id and a title'))
     const where = s.title || s.id
-    if (!SECTION_ID_PATTERN.test(s.id)) add(`${where}：段落 id 只能用小寫英文、數字與連字號`)
-    if (ids.has(s.id)) add(`段落 id 重複：${s.id}`)
+    if (!SECTION_ID_PATTERN.test(s.id)) add(pick(`${where}：段落 id 只能用小寫英文、數字與連字號`, `${where}: a section id may only use lower-case letters, digits and hyphens`))
+    if (ids.has(s.id)) add(pick(`段落 id 重複：${s.id}`, `Section id used twice: ${s.id}`))
     ids.add(s.id)
-    if (depth > 8) add(`${where}：段落層數太多`)
+    if (depth > 8) add(pick(`${where}：段落層數太多`, `${where}: too many levels of sections`))
     if (!optionalString(s.originalTitle) || !optionalString(s.summary) || !optionalString(s.pending))
-      add(`${where}：原文標題、摘要與待確認要是文字`)
-    if (!optionalLevel(s.level)) add(`${where}：程度不存在`)
+      add(pick(`${where}：原文標題、摘要與待確認要是文字`, `${where}: the original title, summary and to-confirm note must be text`))
+    if (!optionalLevel(s.level)) add(pick(`${where}：程度不存在`, `${where}: no such level`))
     if (s.blocks !== undefined) {
-      if (!Array.isArray(s.blocks)) add(`${where}：內容要是清單`)
+      if (!Array.isArray(s.blocks)) add(pick(`${where}：內容要是清單`, `${where}: the content must be a list`))
       else for (const b of s.blocks) problems.push(...blockProblems(b, where))
     }
     if (s.children !== undefined) {
-      if (!Array.isArray(s.children)) add(`${where}：子段落要是清單`)
+      if (!Array.isArray(s.children)) add(pick(`${where}：子段落要是清單`, `${where}: the subsections must be a list`))
       else for (const child of s.children) section(child, depth + 1)
     }
   }
@@ -138,51 +139,51 @@ export function blockProblems(b: unknown, where: string): string[] {
     problems.push(problem)
   }
   const rules = (items: unknown, where: string): void => {
-    if (!Array.isArray(items)) return add(`${where}：條列要是清單`)
+    if (!Array.isArray(items)) return add(pick(`${where}：條列要是清單`, `${where}: the bullet list must be a list`))
     for (const item of items) {
-      if (!isObject(item) || !isString(item.text) || !optionalString(item.pending)) add(`${where}：條列項目缺少文字`)
+      if (!isObject(item) || !isString(item.text) || !optionalString(item.pending)) add(pick(`${where}：條列項目缺少文字`, `${where}: a bullet has no text`))
       else if (item.children !== undefined) rules(item.children, where)
     }
   }
   const block = (b: unknown, where: string) => {
-    if (!isObject(b)) return add(`${where}：內容區塊格式不正確`)
+    if (!isObject(b)) return add(pick(`${where}：內容區塊格式不正確`, `${where}: a content block is malformed`))
     switch (b.kind) {
       case 'paragraph':
-        if (!isString(b.text) || !optionalString(b.pending)) add(`${where}：段落缺少文字`)
+        if (!isString(b.text) || !optionalString(b.pending)) add(pick(`${where}：段落缺少文字`, `${where}: a paragraph has no text`))
         return
       case 'note':
-        if (!isString(b.text) || (b.tone !== 'info' && b.tone !== 'warning')) add(`${where}：注意事項格式不正確`)
+        if (!isString(b.text) || (b.tone !== 'info' && b.tone !== 'warning')) add(pick(`${where}：注意事項格式不正確`, `${where}: a note is malformed`))
         return
       case 'rules':
         return rules(b.items, where)
       case 'hand': {
         const hand = b.hand
         if (!isObject(hand) || !['spades', 'hearts', 'diamonds', 'clubs'].every((s) => isString(hand[s])))
-          add(`${where}：牌例要有四門花色`)
+          add(pick(`${where}：牌例要有四門花色`, `${where}: a hand needs all four suits`))
         return
       }
       case 'intro':
         if (!optionalString(b.why) || !optionalString(b.when) || (b.pitfalls !== undefined && !isStrings(b.pitfalls)))
-          add(`${where}：導讀格式不正確`)
+          add(pick(`${where}：導讀格式不正確`, `${where}: the introduction is malformed`))
         return
       case 'responses': {
-        if (!Array.isArray(b.rows)) return add(`${where}：叫品表缺少列`)
+        if (!Array.isArray(b.rows)) return add(pick(`${where}：叫品表缺少列`, `${where}: the bidding table has no rows`))
         for (const row of b.rows)
           if (!isObject(row) || !isString(row.call) || !isString(row.meaning) || !optionalString(row.note) || !optionalString(row.pending))
-            add(`${where}：叫品表的每一列要有叫品與意義`)
+            add(pick(`${where}：叫品表的每一列要有叫品與意義`, `${where}: every row of the bidding table needs a call and a meaning`))
           // The table's Worker checks hand conditions in full (lib/systemSpec.ts conditionsProblem)
-          else if (row.conditions !== undefined && !isObject(row.conditions)) add(`${where}：叫品表的手牌條件格式不正確`)
+          else if (row.conditions !== undefined && !isObject(row.conditions)) add(pick(`${where}：叫品表的手牌條件格式不正確`, `${where}: a hand condition in the bidding table is malformed`))
         const auction = b.auction
         if (auction === undefined) return
         if (!isObject(auction) || !isStrings(auction.seats) || (auction.seats as string[]).length !== 4 || !Array.isArray(auction.calls))
-          return add(`${where}：叫牌過程要有四個座位`)
+          return add(pick(`${where}：叫牌過程要有四個座位`, `${where}: an auction needs four seats`))
         for (const call of auction.calls as unknown[])
           if (!isString(call) && !(isObject(call) && isString(call.call) && optionalString(call.note)))
-            add(`${where}：叫牌過程的叫品格式不正確`)
+            add(pick(`${where}：叫牌過程的叫品格式不正確`, `${where}: a call in the auction is malformed`))
         return
       }
       default:
-        add(`${where}：不明的內容區塊`)
+        add(pick(`${where}：不明的內容區塊`, `${where}: unknown content block`))
     }
   }
   block(b, where)
@@ -203,24 +204,24 @@ export const MISSED_SUIT = /\d[CDHS](?![a-z])|(?<![A-Za-z])[CDHS](?=[一-鿿])/
  */
 export function conventionWarnings(convention: Convention): string[] {
   const warnings: string[] = []
-  if (!convention.summary.trim()) warnings.push('還沒有摘要（顯示在收合的卡片上）')
-  if (!convention.tags.length) warnings.push('還沒有標籤（方便搜尋）')
-  if (!convention.source.title.trim()) warnings.push('還沒有來源文件')
-  if (!convention.sections.length) warnings.push('還沒有段落')
+  if (!convention.summary.trim()) warnings.push(pick('還沒有摘要（顯示在收合的卡片上）', 'No summary yet (shown on the folded card)'))
+  if (!convention.tags.length) warnings.push(pick('還沒有標籤（方便搜尋）', 'No tags yet (they help search)'))
+  if (!convention.source.title.trim()) warnings.push(pick('還沒有來源文件', 'No source document yet'))
+  if (!convention.sections.length) warnings.push(pick('還沒有段落', 'No sections yet'))
   walkSections(convention.sections, (s, ancestors) => {
-    const where = [...ancestors, s].map((x) => x.title || '（無標題）').join(' › ')
-    if (!s.title.trim()) warnings.push(`${where}：段落沒有標題`)
-    if (!s.blocks?.length && !s.children?.length) warnings.push(`${where}：段落是空的`)
+    const where = [...ancestors, s].map((x) => x.title || pick('（無標題）', '(untitled)')).join(' › ')
+    if (!s.title.trim()) warnings.push(pick(`${where}：段落沒有標題`, `${where}: the section has no title`))
+    if (!s.blocks?.length && !s.children?.length) warnings.push(pick(`${where}：段落是空的`, `${where}: the section is empty`))
     for (const b of s.blocks ?? []) {
       if (b.kind !== 'responses') continue
       for (const row of b.rows) {
-        if (!isKnownCall(row.call)) warnings.push(`${where}：看不懂的叫品「${row.call}」`)
-        if (!row.meaning.trim()) warnings.push(`${where}：${row.call} 沒有意義`)
-        if (MISSED_SUIT.test(row.meaning)) warnings.push(`${where}：${row.call} 的意義裡有花色字母沒換成符號`)
+        if (!isKnownCall(row.call)) warnings.push(pick(`${where}：看不懂的叫品「${row.call}」`, `${where}: unreadable call "${row.call}"`))
+        if (!row.meaning.trim()) warnings.push(pick(`${where}：${row.call} 沒有意義`, `${where}: ${row.call} has no meaning`))
+        if (MISSED_SUIT.test(row.meaning)) warnings.push(pick(`${where}：${row.call} 的意義裡有花色字母沒換成符號`, `${where}: the meaning of ${row.call} has suit letters not turned into symbols`))
       }
       for (const entry of b.auction?.calls ?? []) {
         const call = typeof entry === 'string' ? entry : entry.call
-        if (call && !isKnownCall(call)) warnings.push(`${where}：叫牌過程裡看不懂的叫品「${call}」`)
+        if (call && !isKnownCall(call)) warnings.push(pick(`${where}：叫牌過程裡看不懂的叫品「${call}」`, `${where}: unreadable call "${call}" in the auction`))
       }
     }
   })
@@ -229,16 +230,16 @@ export function conventionWarnings(convention: Convention): string[] {
 
 /** Why a manifest entry cannot be shown in the catalogue; empty when it can */
 function metaProblems(value: unknown, categories: string[]): string[] {
-  if (!isObject(value)) return ['不是一個特約']
+  if (!isObject(value)) return [pick('不是一個特約', 'Not a convention')]
   const problems: string[] = []
-  if (!isString(value.slug) || !SLUG_PATTERN.test(value.slug)) problems.push('網址代稱不正確')
-  if (!isString(value.nameZh) || !isString(value.nameEn)) problems.push('缺少名稱')
-  if (!isString(value.category) || !categories.includes(value.category)) problems.push('分類不存在')
-  if (!isStrings(value.tags) || !isString(value.summary)) problems.push('缺少標籤或摘要')
-  if (!Array.isArray(value.outline) || !Array.isArray(value.pending)) problems.push('缺少段落')
+  if (!isString(value.slug) || !SLUG_PATTERN.test(value.slug)) problems.push(pick('網址代稱不正確', 'The URL name is not valid'))
+  if (!isString(value.nameZh) || !isString(value.nameEn)) problems.push(pick('缺少名稱', 'The name is missing'))
+  if (!isString(value.category) || !categories.includes(value.category)) problems.push(pick('分類不存在', 'No such category'))
+  if (!isStrings(value.tags) || !isString(value.summary)) problems.push(pick('缺少標籤或摘要', 'Tags or summary missing'))
+  if (!Array.isArray(value.outline) || !Array.isArray(value.pending)) problems.push(pick('缺少段落', 'There are no sections'))
   if ((value.kind !== undefined && !conventionKinds.includes(value.kind as ConventionKind)) || !optionalLevel(value.level))
-    problems.push('種類或程度不存在')
-  if (value.prerequisites !== undefined && !isStrings(value.prerequisites)) problems.push('前置特約格式不正確')
+    problems.push(pick('種類或程度不存在', 'No such kind or level'))
+  if (value.prerequisites !== undefined && !isStrings(value.prerequisites)) problems.push(pick('前置特約格式不正確', 'Prerequisites are malformed'))
   return problems
 }
 
@@ -258,7 +259,7 @@ export function mergeManifest(
     if (entry.meta !== null) {
       const problems = metaProblems(entry.meta, categories)
       if (problems.length || entry.meta.slug !== entry.slug) {
-        skipped.push({ slug: entry.slug, problem: problems[0] ?? '網址代稱不符' })
+        skipped.push({ slug: entry.slug, problem: problems[0] ?? pick('網址代稱不符', 'The URL name does not match') })
         continue
       }
       if (bundledSlugs.has(entry.slug)) replaced.set(entry.slug, entry.meta)
@@ -291,7 +292,7 @@ export function onlineConvention(
   const problems = conventionProblems(entry.convention, categories)
   if (problems.length) return { problem: problems[0] }
   const convention = entry.convention as Convention
-  return convention.slug === entry.slug ? { convention } : { problem: '網址代稱不符' }
+  return convention.slug === entry.slug ? { convention } : { problem: pick('網址代稱不符', 'The URL name does not match') }
 }
 
 /** A block with nothing in it, as the editor leaves behind: dropped on save */

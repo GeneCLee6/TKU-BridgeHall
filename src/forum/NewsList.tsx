@@ -4,7 +4,7 @@ import styled from 'styled-components'
 import { Button } from '../components/ui.tsx'
 import { NEWS_BOARD_ID, type Post } from '../lib/forum.ts'
 import { postSummary } from '../lib/forumPosts.ts'
-import { today } from '../lib/format.ts'
+import { formatMonthDay } from '../lib/format.ts'
 import { useAuth } from '../state/AuthContext.tsx'
 import { forumStrings as t } from './forumStrings.ts'
 import { boardPath, isOfficer, postPath } from './forumText.ts'
@@ -59,7 +59,7 @@ function NewsActions() {
   )
 }
 
-const date = (ms: number) => today(new Date(ms)).slice(5).replace('-', '/')
+const date = (ms: number) => formatMonthDay(ms)
 
 const Note = styled.p`
   margin: 0;

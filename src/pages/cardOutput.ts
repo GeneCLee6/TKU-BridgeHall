@@ -3,6 +3,7 @@ import type { FilledCard } from '../cards/fill.ts'
 import type { CardTemplate } from '../cards/types.ts'
 import type { CardSnapshotMeta } from '../lib/api.ts'
 import { cardStrings as t } from './cardStrings.ts'
+import { templateName } from '../cards/templateName.ts'
 
 /** The Word file of a filled card, made in the browser (e3-t08); the `docx` package loads on first use */
 export async function makeDocx(
@@ -12,7 +13,7 @@ export async function makeDocx(
   font: CardFont = 'arial',
 ) {
   const m = await import('../cards/docx.ts')
-  const name = template.nameZh ?? template.name
+  const name = templateName(template)
   return m.cardDocx(template, card, {
     font,
     title: `${name} · ${profileName}`,

@@ -12,6 +12,11 @@ export function formatDateTime(ms: number): string {
   }).format(ms)
 }
 
+/** A day of the month, short: 10/26 in Chinese, 26/10 in English (en-AU) */
+export function formatMonthDay(ms: number): string {
+  return new Intl.DateTimeFormat(intlLocale, { month: 'numeric', day: 'numeric' }).format(ms)
+}
+
 /** Today as an ISO date (2026-10-23), in local time */
 export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')

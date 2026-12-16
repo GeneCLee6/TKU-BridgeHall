@@ -61,7 +61,6 @@ const CJK = /[\u4e00-\u9fff]/
 const CHINESE_ON_PURPOSE = new Set([
   'cardStrings.notesTitle.zh',
   'practiceStrings.fixesPage.bankReasons.noAuction',
-  'strings.language',
   'editorStrings.rulesHint',
   'ebookStrings.fields.authors',
 ])

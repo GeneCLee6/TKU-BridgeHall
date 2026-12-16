@@ -22,6 +22,7 @@ import { useContent } from '../state/ContentContext.tsx'
 import { strings } from '../strings.ts'
 import { Frame } from './Frame.tsx'
 import { learnStrings as t } from './learnStrings.ts'
+import { pathName } from '../content/pathStrings.ts'
 
 /**
  * 學習路徑 (E4 e4-t09, e4-t11, AC-4.3, AC-4.6): the paths (/learn), one path's lessons
@@ -65,7 +66,7 @@ export function LearnIndexPage() {
         {paths.map((path) => (
           <li key={path.id}>
             <Link to={pathPage(path.id)}>
-              <strong>{path.name}</strong>
+              <strong>{pathName(path)}</strong>
               <span>
                 {t.lessonCount(path.lessons.length)}
                 {progress && ` · ${t.progress(...progressArgs(path, progress.get(path.id)))}`}
@@ -110,11 +111,11 @@ export function PathPage() {
   const first = path.lessons[0]
 
   return (
-    <Frame title={path.name}>
+    <Frame title={pathName(path)}>
       <Eyebrow>
         <Link to={LEARN_PATH}>{t.title}</Link>
       </Eyebrow>
-      <PageTitle>{path.name}</PageTitle>
+      <PageTitle>{pathName(path)}</PageTitle>
       <Muted>{t.intro}</Muted>
       {path.saved && <Muted>{t.online(path.saved.by, date(path.saved.at))}</Muted>}
       <ProgressLine path={path} done={progress?.get(path.id)} />
@@ -192,9 +193,9 @@ export function LessonPage() {
   const done = Boolean(progress?.get(path.id)?.includes(lesson.id))
 
   return (
-    <Frame title={`${lesson.title} · ${path.name}`}>
+    <Frame title={`${lesson.title} · ${pathName(path)}`}>
       <Eyebrow>
-        <Link to={pathPage(path.id)}>{path.name}</Link> · {t.lesson(index + 1)}
+        <Link to={pathPage(path.id)}>{pathName(path)}</Link> · {t.lesson(index + 1)}
       </Eyebrow>
       <PageTitle>{lesson.title}</PageTitle>
 
@@ -288,7 +289,7 @@ export function LessonPage() {
               {t.backToPathLabel}
               <span aria-hidden> →</span>
             </small>
-            {path.name}
+            {pathName(path)}
           </Link>
         )}
       </Neighbours>
@@ -310,7 +311,7 @@ export function MyPathProgress() {
         <ul>
           {started.map((p) => (
             <li key={p.id}>
-              <Link to={pathPage(p.id)}>{p.name}</Link> {t.progress(...progressArgs(p, progress.get(p.id)))}
+              <Link to={pathPage(p.id)}>{pathName(p)}</Link> {t.progress(...progressArgs(p, progress.get(p.id)))}
             </li>
           ))}
         </ul>

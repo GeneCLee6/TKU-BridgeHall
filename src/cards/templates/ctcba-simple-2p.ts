@@ -17,6 +17,7 @@ const turnOver = '（背面尚有約定）'
 export const ctcbaSimple2p: CardTemplate = {
   id: 'ctcba-simple-2p',
   name: '簡易制度卡（非橋士組用）雙面',
+  nameEn: 'CTCBA simple card (non-expert), two-sided',
   year: 2021,
   publisher: '中華民國橋藝協會',
   paper: 'A4-landscape',
