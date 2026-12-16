@@ -1,6 +1,7 @@
 import { BookOpen, GraduationCap, Library, MessagesSquare, Target, Users, type LucideIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import styled from 'styled-components'
+import { prefetchPath } from '../routeChunks.ts'
 import { strings } from '../strings.ts'
 import { mobile } from '../styles/tokens.ts'
 
@@ -34,7 +35,14 @@ export function SiteNav() {
         const here = isHere(place, path)
         const Icon = place.icon
         return (
-          <Item key={place.to} to={place.to} aria-current={here ? 'page' : undefined}>
+          <Item
+            key={place.to}
+            to={place.to}
+            aria-current={here ? 'page' : undefined}
+            onPointerEnter={() => prefetchPath(place.to)}
+            onFocus={() => prefetchPath(place.to)}
+            onTouchStart={() => prefetchPath(place.to)}
+          >
             <Icon size={16} aria-hidden />
             <span>{place.label}</span>
           </Item>

@@ -6,6 +6,8 @@
  * is none and the Worker takes 淡江, so the site behaves exactly as before clubs.
  */
 
+import { clearRequestCache } from './requestCache.ts'
+
 /** TKU BridgeTable shared/clubs.ts CLUB_HEADER and CLUB_PARAM */
 export const CLUB_HEADER = 'X-Club-Id'
 export const CLUB_PARAM = 'club'
@@ -14,7 +16,10 @@ let current: string | null = null
 
 /** Set from the account each time it is read or cleared (AuthContext's `keep`) */
 export function setClubId(clubId: string | null | undefined) {
-  current = clubId || null
+  const next = clubId || null
+  // Another club's lists must not show (lib/requestCache.ts keys by club too)
+  if (next !== current) clearRequestCache()
+  current = next
 }
 
 export function clubId(): string | null {
