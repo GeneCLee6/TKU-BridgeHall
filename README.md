@@ -23,7 +23,23 @@ The Tamkang University Bridge Club (TKU) kept its bidding system and conventions
 - **AI import**: upload a `.doc`, `.docx` or `.pdf`; Claude turns it into the site's structured format (sections, tables, lists, category) as a draft that a person checks in the editor before publishing. Articles for the club library can be imported the same way.
 - **System profiles and system cards**: a team or partnership can layer its own agreements over the club's system, compare them, and fill in system cards (WBF, Chinese Taipei federation templates) exported to Word or PDF.
 - **Learning and community**: articles and e-books, learning paths, practice quizzes, a glossary, teams and a forum shared with BridgeTable.
-- **Installable PWA** that keeps pages a member has opened for offline reading; six reading styles, light and dark. The UI is in Traditional Chinese, the club's language.
+- **Installable PWA** that keeps pages a member has opened for offline reading; six reading styles, light and dark. The UI is in Traditional Chinese (the club's language) and English; the handbook content itself stays in Chinese.
+
+## Ask the handbook (RAG)
+
+Members can ask the handbook a question in plain language, from the floating **Ask** button on every signed-in page (a side panel, full screen on phones) or the full page at `/ask`. The answer is written by Claude Haiku from the club's own sections only, and every claim cites the sections it came from, as links that open the section.
+
+- **Retrieval**: BM25 over the same per-section records as the site's search (about 300 sections; the questions hinge on exact calls, point ranges and convention names, which keyword retrieval handles well, so no embeddings or vector store). The top 6 sections go to the model; when the panel is opened on a convention page, that convention's sections are preferred.
+- **Grounding**: the model answers in structured output with citation ids; citations that are not among the retrieved sections are dropped, and it says it cannot find the answer when the sections do not contain it.
+- **Cost controls** (server-side, in `api/_rag/`, a Vercel function): **10 questions per member per day**, a daily spending cap for the whole club, and a 24-hour answer cache keyed by question, language and page context.
+- **Languages**: answers come in the interface language (English or Traditional Chinese). Switching language re-asks the same questions in the new language, from the cache when possible, **without using the member's daily quota again** (the daily spending cap still applies).
+- **Evaluation** (`npm run rag-eval`): reports recall@k and MRR for retrieval, citation accuracy, refusal accuracy, uncited claims, and tokens and cost per question, and can compare against a full-context baseline that sends the model every section.
+
+| Eval run (2026-12-16) | Questions | recall@6 | MRR |
+| --- | ---: | ---: | ---: |
+| Retrieval only, made-up test conventions (`tests/fixtures/rag-eval.json`) | 16 answerable + 4 that should be refused | 1.000 | 0.809 |
+
+These are retrieval numbers on a small draft set written against the made-up fixture conventions, not the club's content, and the owner has not verified the questions yet. The test suite enforces recall@6 = 1 and MRR ≥ 0.75 on that set (`tests/lib/ragRetrieve.test.ts`). Citation accuracy and refusal accuracy need paid model calls (`npm run rag-eval -- --mode both`) and an owner-verified eval set over the real handbook (kept in the private content repository), which is the next milestone (RAG-M3), so no numbers for them are quoted here yet.
 
 ## Tech stack
 
@@ -32,7 +48,7 @@ The Tamkang University Bridge Club (TKU) kept its bidding system and conventions
 | Frontend | React 19, TypeScript (strict), Vite, styled-components, React Router, Radix Accordion (WAI-ARIA), Fuse.js |
 | Documents | `cfb` (legacy `.doc` parsing in the browser), `pdfjs-dist` (PDF reader), `docx` (Word export) |
 | Hosting | Static site on Vercel; `/api/*` is rewritten to the TKU BridgeTable Worker (Cloudflare Workers, Durable Objects, R2) |
-| AI | Anthropic Claude API with structured outputs, called from the Worker |
+| AI | Anthropic Claude API with structured outputs: document import (called from the Worker) and Ask the handbook (BM25 retrieval + Claude Haiku, a Vercel function) |
 | Quality | Vitest + Testing Library, Playwright with axe, Lighthouse CI, oxlint, GitHub Actions |
 
 ## Architecture
