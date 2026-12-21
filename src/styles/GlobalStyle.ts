@@ -47,6 +47,15 @@ export const GlobalStyle = createGlobalStyle`
 
   button { font: inherit; color: inherit; }
 
+  /*
+   * The CJK body font draws the browser's mask dot full width, so a password looked spaced out:
+   * its dots come from a Latin font. Same rule as TKU BridgeTable.
+   */
+  input[type='password'] {
+    font-family: 'Segoe UI', -apple-system, system-ui, Roboto, Arial, sans-serif;
+    letter-spacing: normal;
+  }
+
   .visually-hidden {
     position: absolute !important;
     width: 1px; height: 1px;
