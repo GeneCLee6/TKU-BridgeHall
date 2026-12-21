@@ -183,6 +183,21 @@ test.describe('keyboard', () => {
   })
 })
 
+/** The CJK body font draws the mask dot one em wide, so a typed password looked spaced out */
+test('login · the dots of a password sit close together', async ({ page }) => {
+  await page.setViewportSize(DESKTOP)
+  await serve(page, true)
+  await page.goto('/login')
+  const field = page.locator('input[type="password"]')
+  await field.fill('abcdefghijkl')
+  await page.evaluate(() => document.fonts.ready)
+  const emPerDot = await field.evaluate((el: HTMLInputElement) => {
+    el.style.cssText = 'field-sizing: content; position: absolute; width: auto; min-width: 0; padding: 0; border: 0'
+    return el.getBoundingClientRect().width / el.value.length / parseFloat(getComputedStyle(el).fontSize)
+  })
+  expect(emPerDot).toBeLessThan(0.7)
+})
+
 /**
  * The English interface (2026-12-14, lib/i18n.ts): ?lang=en switches it whatever the browser's
  * language; the login page is what a first-time visitor sees, so it is audited signed out too.
